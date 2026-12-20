@@ -1,0 +1,29 @@
+name: release-dry-run
+# Manual. Proves the release path (verify, pack, checksum) WITHOUT creating a tag or a release. Free runner, read-only token.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+      - run: npm run verify
+      - name: Pack and list
+        run: |
+          npm pack --ignore-scripts
+          tar -tzf kiorly-ui-components-*.tgz | sed 's#^package/##' | sort > tarball-files.txt
+          sha256sum kiorly-ui-components-*.tgz | tee SHA256SUMS.txt
+          wc -l tarball-files.txt
+          # nothing outside the allowed folders may ship
+          ! grep -vE '^(dist/|docs/|api/surface\.json$|scripts/(consumer-check\.mjs|known-copies\.json)$|CHANGELOG\.md$|README\.md$|package\.json$)' tarball-files.txt
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: release-dry-run
+          path: |
+            kiorly-ui-components-*.tgz
+            SHA256SUMS.txt
+            tarball-files.txt
