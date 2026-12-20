@@ -2,6 +2,11 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## 0.4.0 (unreleased)
+### Added
+- `/charts`: `BarChart`, `LineChart`, `Sparkline`, `Donut`. SVG only, no dependency; each has an accessible name, a data table (visually hidden unless `showTable`), per-series markers plus a legend (never colour alone), RTL-reversed axes, Western digits. Series colours `--kui-chart-1..6` map to existing tokens; their 3:1 contrast against the surface is part of `check-contrast` (light and dark). String key `chart.noData`.
+- Visual regression scaffolding (gallery, Playwright config, `visual` and `visual-update-baselines` workflows; baselines pending).
+
 ## 0.3.0 (unreleased)
 ### Added (wave 2b)
 - `/strings`: shared English and Arabic default packs, `createTranslate`, `registerStringPack`, `useStrings` (in `/react`), plugin `strings`, provider `lang` and `strings`. Override order in EXTENDING.md section 11.

@@ -14,6 +14,7 @@ export default defineConfig({
     shell: "src/entries/shell.ts",
     dashboard: "src/entries/dashboard.ts",
     brand: "src/entries/brand.ts",
+    charts: "src/entries/charts.ts",
     deploy: "src/entries/deploy.ts",
     strings: "src/entries/strings.ts",
   },

@@ -42,6 +42,12 @@ const PAIRS = [
   ["focus", "surface", 3, "focus ring (non-text)"],
   ["focus", "bg", 3, "focus ring on page (non-text)"],
   ["danger", "surface", 4.5, "field error text"],
+  ["primary-brand", "surface", 3, "chart series 1 (non-text)"],
+  ["info", "surface", 3, "chart series 2 (non-text)"],
+  ["success", "surface", 3, "chart series 3 (non-text)"],
+  ["warning", "surface", 3, "chart series 4 (non-text)"],
+  ["danger", "surface", 3, "chart series 5 (non-text)"],
+  ["text-muted", "surface", 3, "chart series 6 (non-text)"],
 ];
 let bad = 0;
 for (const [name, vars] of [["light", light], ["dark", dark]]) {
