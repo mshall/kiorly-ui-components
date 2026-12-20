@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef, type DialogHTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { cx } from "../core";
-import { useMergedProps } from "./provider";
+import { useMergedProps, useStrings } from "./provider";
 
 export type DialogSide = "center" | "start" | "end" | "bottom";
 
@@ -13,8 +13,8 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
   description?: ReactNode;
   /** Slot: buttons row. */
   footer?: ReactNode;
-  /** Accessible name of the close button. Omit to render no close button (then provide a button in the footer). */
-  closeLabel?: string;
+  /** Accessible name of the close button. Defaults to the shared "Close" wording. Pass `null` to render no close button (then provide a button in the footer). */
+  closeLabel?: string | null;
   /** `center` dialog, or a panel anchored to the logical `start` / `end` edge or the `bottom` (Sheet). */
   side?: DialogSide;
   /** Backdrop click and Escape close the dialog (default true). Set false for a step the user must finish. */
@@ -28,7 +28,8 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
  */
 export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog(raw, ref) {
   const p = useMergedProps("Dialog", raw);
-  const { open, onOpenChange, title, description, footer, closeLabel, side = "center", dismissible = true, classNames, className, children, onClick, ...rest } = p;
+  const t = useStrings();
+  const { open, onOpenChange, title, description, footer, closeLabel = t("common.close"), side = "center", dismissible = true, classNames, className, children, onClick, ...rest } = p;
   const el = useRef<HTMLDialogElement>(null);
   useImperativeHandle(ref, () => el.current as HTMLDialogElement);
   const uid = useId().replace(/:/g, "");

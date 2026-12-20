@@ -80,3 +80,5 @@ export function installWesternDigits(): void {
     /* never block the app over a formatting nicety */
   }
 }
+
+export { toInputValue, fromInputValue, type DateTimeKind } from "./datetime";

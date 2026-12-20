@@ -1,12 +1,12 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../core";
-import { useMergedProps } from "../react/provider";
+import { useMergedProps, useStrings } from "../react/provider";
 
 export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
-  /** Required (caller-supplied): the first focusable element, jumps past navigation. */
-  skipLabel: string;
-  /** Required: names the navigation landmark. */
-  railLabel: string;
+  /** The first focusable element, jumps past navigation. Defaults to the shared wording. */
+  skipLabel?: string;
+  /** Names the navigation landmark. Defaults to the shared wording. */
+  railLabel?: string;
   /** Slot: the navigation (links, groups). Rendered inside `<aside><nav>`. */
   rail: ReactNode;
   /** Slot: top bar content (title, search, user menu). */
@@ -21,7 +21,8 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, "tit
 
 /** Application frame: skip link, header, collapsible navigation rail, main. Logical layout (the rail is on the start edge in both directions), one `<main>`, named landmarks. */
 export function AppShell(raw: AppShellProps) {
-  const { skipLabel, railLabel, rail, header, railState = "expanded", mainId = "kui-main", classNames, className, children, ...rest } = useMergedProps("AppShell", raw);
+  const t = useStrings();
+  const { skipLabel = t("common.skipToContent"), railLabel = t("common.mainNavigation"), rail, header, railState = "expanded", mainId = "kui-main", classNames, className, children, ...rest } = useMergedProps("AppShell", raw);
   return (
     <div className={cx("kui-shell", classNames?.root, className)} data-rail={railState} {...rest}>
       <a className={cx("kui-shell__skip", classNames?.skip)} href={`#${mainId}`}>{skipLabel}</a>
