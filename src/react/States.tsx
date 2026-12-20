@@ -1,12 +1,12 @@
 import { forwardRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { cx } from "../core";
-import { useMergedProps } from "./provider";
+import { useMergedProps, useStrings } from "./provider";
 
 type Heading = 1 | 2 | 3 | 4 | 5 | 6;
 
 interface PanelBase extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
-  /** Required, caller-supplied (EN and AR live in the product's locale files). */
-  title: ReactNode;
+  /** Defaults to the shared wording for the state (empty or error) in the active language. */
+  title?: ReactNode;
   description?: ReactNode;
   /** Slot: illustration or icon. Decorative by default (`aria-hidden`). */
   icon?: ReactNode;
@@ -32,7 +32,9 @@ function Panel({ kind, title, description, icon, action, headingLevel = 2, class
 
 export type EmptyStateProps = PanelBase;
 export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function EmptyState(raw, ref) {
-  return Panel({ ...useMergedProps("EmptyState", raw), kind: "empty" }, ref);
+  const t = useStrings();
+  const p = useMergedProps("EmptyState", raw);
+  return Panel({ ...p, title: p.title ?? t("states.emptyTitle"), kind: "empty" }, ref);
 });
 
 export interface ErrorStateProps extends PanelBase {
@@ -41,12 +43,14 @@ export interface ErrorStateProps extends PanelBase {
 }
 /** `role="alert"`: announced immediately. Use for a failure the user must notice. */
 export const ErrorState = forwardRef<HTMLDivElement, ErrorStateProps>(function ErrorState(raw, ref) {
-  return Panel({ ...useMergedProps("ErrorState", raw), kind: "error", role: "alert" }, ref);
+  const t = useStrings();
+  const p = useMergedProps("ErrorState", raw);
+  return Panel({ ...p, title: p.title ?? t("states.errorTitle"), description: p.description ?? t("states.errorHint"), kind: "error", role: "alert" }, ref);
 });
 
 export interface LoadingStateProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
-  /** Required visible text (caller-supplied). A spinner with no words is not accessible. */
-  label: ReactNode;
+  /** Visible text; defaults to the shared "Loading..." wording. A spinner with no words is not accessible. */
+  label?: ReactNode;
   /** Replace the indicator. */
   indicator?: ReactNode;
   inline?: boolean;
@@ -54,7 +58,8 @@ export interface LoadingStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 
 }
 /** `role="status"` with polite announcement. Respects reduced motion through the tokens (durations collapse to 0). */
 export const LoadingState = forwardRef<HTMLDivElement, LoadingStateProps>(function LoadingState(raw, ref) {
-  const { label, indicator, inline, classNames, className, ...rest } = useMergedProps("LoadingState", raw);
+  const t = useStrings();
+  const { label = t("states.loading"), indicator, inline, classNames, className, ...rest } = useMergedProps("LoadingState", raw);
   return (
     <div ref={ref} role="status" aria-live="polite" className={cx("kui-loading", classNames?.root, className)} data-inline={inline ? "" : undefined} {...rest}>
       <span className={cx("kui-loading__indicator", classNames?.indicator)} aria-hidden="true">{indicator ?? <span className="kui-spinner" />}</span>

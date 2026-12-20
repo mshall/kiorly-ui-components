@@ -1,7 +1,7 @@
 // "No duplicate of any file in a consumer" gate. Run it from a PRODUCT repo's CI (or locally) after the product adopts this package:
 //   node node_modules/@kiorly/ui-components/scripts/consumer-check.mjs [dir]      (default: current directory)
 // It fails when a git-tracked file in the consumer is byte-identical to a known copy of a file that now lives in this package (scripts/known-copies.json,
-// sha256 only) or to any file this package ships in dist/*.css. Add `--allow <path>` for a file a product keeps temporarily (listed in its migration PR).
+// sha256 only) or to any file this package ships in dist/*.css, or when a locale file (en.json, ar.json) re-declares a shared string key with identical text. Add `--allow <path>` for a file a product keeps temporarily (listed in its migration PR).
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
@@ -25,6 +25,20 @@ for (const f of files) {
   try { if (!statSync(p).isFile() || statSync(p).size > 1 << 20) continue; } catch { continue; }
   const k = known.get(sha(p));
   if (k) hits.push(`${f}  ->  duplicate of ${k.file}; use ${k.replacedBy}`);
+}
+
+// Shared wording: a product locale file (en.json, ar.json, ...) must not re-declare a shared string key with the identical text. Keys may be flat ("deploy.title") or nested.
+const sharedPath = join(here, "dist/shared-strings.json");
+if (existsSync(sharedPath)) {
+  const shared = JSON.parse(readFileSync(sharedPath, "utf8"));
+  const flat = (o, pre = "", out = {}) => { for (const [k, v] of Object.entries(o ?? {})) { if (v && typeof v === "object") flat(v, `${pre}${k}.`, out); else if (typeof v === "string") out[`${pre}${k}`] = v; } return out; };
+  for (const f of files) {
+    const m = /(?:^|\/)(en|ar)\.json$/.exec(f);
+    if (!m || allow.has(f) || /node_modules/.test(f)) continue;
+    let j; try { j = flat(JSON.parse(readFileSync(join(dir, f), "utf8"))); } catch { continue; }
+    const dup = Object.keys(shared[m[1]]).filter((k) => j[k] !== undefined && j[k] === shared[m[1]][k]);
+    for (const k of dup) hits.push(`${f}  ->  re-declares shared string "${k}" identically; delete it (the package default applies) or override with a different wording`);
+  }
 }
 if (hits.length) { console.error(hits.join("\n")); console.error(`consumer-check: ${hits.length} duplicated file(s)`); process.exit(1); }
 console.log(`consumer-check: ${files.length} tracked files, no duplicates`);

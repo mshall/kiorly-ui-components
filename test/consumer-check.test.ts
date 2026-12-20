@@ -27,3 +27,22 @@ describe("consumer duplicate gate", () => {
     }
   });
 });
+
+describe("consumer duplicate string gate", () => {
+  it("fails when a locale file re-declares a shared key identically, passes when worded differently", () => {
+    const dir = mkdtempSync(join(tmpdir(), "kui-consumer-"));
+    try {
+      execFileSync("git", ["init", "-q"], { cwd: dir });
+      writeFileSync(join(dir, "en.json"), JSON.stringify({ deploy: { later: "Later" }, own: { word: "x" } }));
+      execFileSync("git", ["add", "."], { cwd: dir });
+      const run = () => spawnSync("node", [join(process.cwd(), "scripts/consumer-check.mjs"), dir], { encoding: "utf8" });
+      const r = run();
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain('"deploy.later"');
+      writeFileSync(join(dir, "en.json"), JSON.stringify({ deploy: { later: "Not now" } }));
+      expect(run().status).toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

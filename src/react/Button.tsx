@@ -1,7 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { cx, devWarn } from "../core";
 import { Slot } from "../headless";
-import { useKiorlyUI, useMergedProps } from "./provider";
+import { useKiorlyUI, useMergedProps, useStrings } from "./provider";
 
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "link";
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
@@ -20,7 +20,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
   /** Busy: the button keeps focus, ignores clicks and exposes `aria-busy`. Pass `loadingLabel` so assistive technology hears what is happening. */
   loading?: boolean;
-  /** Caller-supplied text (the library has no built-in copy), announced while loading. */
+  /** Announced while loading. Defaults to the shared "Loading..." wording in the active language; pass your own for a more specific message. */
   loadingLabel?: string;
   startIcon?: ReactNode;
   endIcon?: ReactNode;
@@ -36,6 +36,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(raw, ref) {
   const p = useMergedProps("Button", raw);
   const { registry } = useKiorlyUI();
+  const t = useStrings();
   const {
     variant = "primary", size = "md", loading = false, loadingLabel, startIcon, endIcon, spinner, classNames, asChild = false, fullWidth,
     className, children, onClick, type, disabled, ...rest
@@ -67,7 +68,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {loading ? <span className={cx("kui-button__spinner", classNames?.spinner)} aria-hidden="true">{spinner ?? <span className="kui-spinner" />}</span> : startIcon ? <span className={cx("kui-button__icon", classNames?.startIcon)} aria-hidden="true">{startIcon}</span> : null}
       {children != null && children !== false ? <span className={cx("kui-button__label", classNames?.label)}>{children}</span> : null}
       {endIcon && !loading ? <span className={cx("kui-button__icon", classNames?.endIcon)} aria-hidden="true">{endIcon}</span> : null}
-      {loading && loadingLabel ? <span className="kui-sr-only" role="status">{loadingLabel}</span> : null}
+      {loading ? <span className="kui-sr-only" role="status">{loadingLabel ?? t("common.loading")}</span> : null}
     </button>
   );
 });

@@ -2,10 +2,12 @@
   "package": "@kiorly/ui-components",
   "exportsMap": [
     ".",
+    "./brand",
     "./cards",
     "./cards.css",
     "./core",
     "./dashboard",
+    "./deploy",
     "./extensions",
     "./headless",
     "./i18n",
@@ -17,6 +19,7 @@
     "./shell",
     "./shell.css",
     "./static/*",
+    "./strings",
     "./styles.css",
     "./tailwind-preset",
     "./tokens",
@@ -27,8 +30,11 @@
       "BUILT_IN_VARIANTS",
       "applyTheme",
       "createRegistry",
+      "createToastStore",
+      "createTranslate",
       "cssVar",
       "cx",
+      "defaultToastStore",
       "devWarn",
       "digitsOnly",
       "directionFor",
@@ -36,7 +42,11 @@
       "isRtlLanguage",
       "productAccent",
       "registerRtlLanguage",
+      "registerStringPack",
+      "sharedStringKeys",
+      "sharedStrings",
       "toWesternDigits",
+      "toast",
       "westernLocale"
     ],
     "./core": [
@@ -49,20 +59,26 @@
     ],
     "./i18n": [
       "digitsOnly",
+      "fromInputValue",
       "installWesternDigits",
+      "toInputValue",
       "toWesternDigits",
       "westernLocale"
     ],
     "./headless": [
       "Slot",
+      "matchesAccept",
       "useControllableState",
-      "useField"
+      "useField",
+      "validateFiles"
     ],
     "./react": [
       "Button",
+      "DateTimeField",
       "Dialog",
       "EmptyState",
       "ErrorState",
+      "FileField",
       "KiorlyUIProvider",
       "LoadingState",
       "PhoneField",
@@ -71,8 +87,10 @@
       "Skeleton",
       "StatusPill",
       "TextField",
+      "Toaster",
       "useDirection",
-      "useKiorlyUI"
+      "useKiorlyUI",
+      "useStrings"
     ],
     "./patterns": [
       "AppShell",
@@ -123,6 +141,42 @@
       "sizeAt",
       "visible"
     ],
+    "./brand": [
+      "ICON_BELOW",
+      "KiorlyLogo",
+      "PRODUCT_IDS",
+      "REGISTRY",
+      "SIZE_HEIGHT",
+      "buildLogo",
+      "colorsFor",
+      "labelFor",
+      "resolveProduct"
+    ],
+    "./deploy": [
+      "BUILD_MANIFEST_PATH",
+      "DISMISSED_STORAGE_KEY",
+      "DeployVersionBanner",
+      "FETCH_TIMEOUT_MS",
+      "MIN_CHECK_GAP_MS",
+      "POLL_INTERVAL_MS",
+      "RELOAD_PARAM",
+      "createDeployWatcher",
+      "createUnsavedInputTracker",
+      "fetchBuildManifest",
+      "isGuardedField",
+      "isNewBuild",
+      "isTrackableBuild",
+      "parseManifest",
+      "reloadToLatest",
+      "startDeployWatch",
+      "stripReloadParam"
+    ],
+    "./strings": [
+      "createTranslate",
+      "registerStringPack",
+      "sharedStringKeys",
+      "sharedStrings"
+    ],
     "./extensions": [
       "BUILT_IN_VARIANTS",
       "createRegistry"
@@ -139,6 +193,13 @@
     "kui-button",
     "kui-button__icon",
     "kui-button__spinner",
+    "kui-deploy",
+    "kui-deploy__actions",
+    "kui-deploy__card",
+    "kui-deploy__icon",
+    "kui-deploy__message",
+    "kui-deploy__text",
+    "kui-deploy__title",
     "kui-dialog",
     "kui-dialog__body",
     "kui-dialog__close",
@@ -156,6 +217,13 @@
     "kui-field__label",
     "kui-field__required",
     "kui-field__select",
+    "kui-file",
+    "kui-file__input",
+    "kui-file__item",
+    "kui-file__list",
+    "kui-file__name",
+    "kui-file__remove",
+    "kui-file__zone",
     "kui-loading",
     "kui-loading__indicator",
     "kui-pill",
@@ -187,7 +255,13 @@
     "kui-state__description",
     "kui-state__detail",
     "kui-state__icon",
-    "kui-state__title"
+    "kui-state__title",
+    "kui-toast",
+    "kui-toast__action",
+    "kui-toast__close",
+    "kui-toast__message",
+    "kui-toaster",
+    "kui-toaster__list"
   ],
   "cardKitClasses": [
     "kc-bar",

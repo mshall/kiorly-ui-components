@@ -193,4 +193,41 @@
     .kui-shell__rail { display: block; }
     .kui-shell__main { padding: var(--kx-space-6); }
   }
+
+  /* ------------------------------------------------------------------ Toaster */
+  .kui-toaster { position: fixed; inset-block-end: var(--kx-space-4); inset-inline: var(--kx-space-4); z-index: 80; pointer-events: none; display: flex; }
+  .kui-toaster[data-placement="end"] { justify-content: flex-end; }
+  .kui-toaster[data-placement="start"] { justify-content: flex-start; }
+  .kui-toaster[data-placement="center"] { justify-content: center; }
+  .kui-toaster__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--kx-space-2); max-inline-size: min(24rem, 100%); }
+  .kui-toast { pointer-events: auto; display: flex; align-items: center; gap: var(--kx-space-3); padding: var(--kx-space-3) var(--kx-space-4); background: var(--kx-surface); color: var(--kx-text); border: 1px solid var(--kx-border); border-inline-start: 4px solid var(--kx-border-strong, var(--kx-border)); border-radius: var(--kx-radius-md); box-shadow: var(--kx-shadow-2); font-size: var(--kx-text-sm); line-height: var(--kx-leading-sm); }
+  .kui-toast[data-tone="success"] { border-inline-start-color: var(--kx-success, var(--kx-primary)); }
+  .kui-toast[data-tone="danger"] { border-inline-start-color: var(--kx-danger, var(--kx-primary)); }
+  .kui-toast[data-tone="warning"] { border-inline-start-color: var(--kx-warning, var(--kx-primary)); }
+  .kui-toast[data-tone="info"] { border-inline-start-color: var(--kx-info, var(--kx-primary)); }
+  .kui-toast__message { flex: 1; min-inline-size: 0; }
+  .kui-toast__action, .kui-toast__close { min-block-size: 2.75rem; min-inline-size: 2.75rem; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: inherit; border: 0; cursor: pointer; border-radius: var(--kx-radius-sm); font: inherit; font-weight: 600; }
+  .kui-toast__action:focus-visible, .kui-toast__close:focus-visible, .kui-file__remove:focus-visible { outline: var(--kx-focus-width) solid var(--kx-focus); outline-offset: var(--kx-focus-offset); }
+  @media print { .kui-toaster, .kui-deploy { display: none; } }
+
+  /* ------------------------------------------------------------------ DeployVersionBanner */
+  .kui-deploy { position: fixed; inset-inline: var(--kx-space-3); inset-block-start: max(0.75rem, env(safe-area-inset-top)); z-index: 70; display: flex; justify-content: center; pointer-events: none; }
+  .kui-deploy__card { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--kx-space-2) var(--kx-space-3); inline-size: 100%; max-inline-size: 36rem; padding: var(--kx-space-3) var(--kx-space-4); background: var(--kx-surface); color: var(--kx-text); border: 1px solid var(--kx-border); border-inline-start: 4px solid var(--kx-primary); border-radius: var(--kx-radius-md); box-shadow: var(--kx-shadow-2); font-size: var(--kx-text-sm); line-height: var(--kx-leading-sm); }
+  .kui-deploy__icon { flex-shrink: 0; color: var(--kx-primary); }
+  .kui-deploy__text { margin: 0; flex: 1; min-inline-size: 12rem; display: flex; flex-direction: column; }
+  .kui-deploy__title { font-weight: 600; }
+  .kui-deploy__message { color: var(--kx-text-muted); }
+  .kui-deploy__actions { margin-inline-start: auto; display: flex; gap: var(--kx-space-2); flex-shrink: 0; }
+
+  /* ------------------------------------------------------------------ FileField */
+  .kui-file { display: flex; flex-direction: column; gap: var(--kx-space-1); }
+  .kui-file__zone { position: relative; display: flex; align-items: center; justify-content: center; min-block-size: 5rem; padding: var(--kx-space-4); border: 2px dashed var(--kx-border-strong, var(--kx-border)); border-radius: var(--kx-radius-md); background: var(--kx-surface); text-align: center; }
+  .kui-file__zone[data-over] { border-color: var(--kx-primary); background: var(--kx-primary-soft, var(--kx-surface)); }
+  .kui-file__zone:focus-within { outline: var(--kx-focus-width) solid var(--kx-focus); outline-offset: var(--kx-focus-offset); }
+  .kui-file__input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
+  .kui-file[data-disabled] .kui-file__zone { opacity: 0.6; }
+  .kui-file__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--kx-space-1); }
+  .kui-file__item { display: flex; align-items: center; justify-content: space-between; gap: var(--kx-space-3); font-size: var(--kx-text-sm); }
+  .kui-file__name { min-inline-size: 0; overflow-wrap: anywhere; direction: ltr; unicode-bidi: plaintext; }
+  .kui-file__remove { min-block-size: 2.75rem; padding-inline: var(--kx-space-3); background: transparent; border: 0; color: var(--kx-danger); cursor: pointer; text-decoration: underline; font: inherit; }
 }

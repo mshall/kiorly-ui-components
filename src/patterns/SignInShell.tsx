@@ -3,9 +3,9 @@ import { cx } from "../core";
 import { Button } from "../react/Button";
 import { LoadingState } from "../react/States";
 import { TextField } from "../react/TextField";
-import { useMergedProps } from "../react/provider";
+import { useMergedProps, useStrings } from "../react/provider";
 
-/** Every word is supplied by the product (English and Arabic live in its locale files). */
+/** Every word has a shared default (`signIn.*`, `common.*`); pass only the ones a product words differently. */
 export interface SignInLabels {
   passport: string;
   passportHint?: string;
@@ -24,12 +24,12 @@ export interface SignInLabels {
 }
 
 export interface SignInShellProps {
-  labels: SignInLabels;
+  labels?: Partial<SignInLabels>;
   /** From the server's auth config: the passport (single sign-on) button is offered. The shell never decides by itself and never shows a control the server refuses. */
   passport: { available: boolean; onStart: () => void };
   /** From the server's auth config. `onSubmit` must throw on failure; the shell then shows `error`. */
   local: { enabled: boolean; onSubmit: (v: { email: string; password: string; orgSlug?: string }) => Promise<void>; showOrg?: boolean; defaultOrg?: string; forgotHref?: string };
-  /** Server error code and message. `errorText` maps a code to the product's words; without it the server message is shown. */
+  /** Server error code and message. By default a known code shows the shared wording (`signIn.error.<CODE>`), otherwise the server message, otherwise the default; `errorText` replaces this. */
   error?: { code?: string | null; message?: string | null } | null;
   errorText?: (code: string | null | undefined, serverMessage: string | null | undefined) => string;
   /** Replaces the built-in e-mail form (e.g. a second step inside the same frame). */
@@ -43,7 +43,13 @@ export interface SignInShellProps {
 
 /** Unified sign-in frame: primary single-sign-on button, a separator, then e-mail and password, in the order and visibility the server decides. */
 export function SignInShell(raw: SignInShellProps) {
-  const { labels: s, passport, local, error, errorText, localSlot, notice, footer, loading, className } = useMergedProps("SignInShell", raw);
+  const t = useStrings();
+  const { labels: given, passport, local, error, errorText, localSlot, notice, footer, loading, className } = useMergedProps("SignInShell", raw);
+  const s: SignInLabels = {
+    passport: t("signIn.passport"), passportHint: t("signIn.passportHint"), or: t("signIn.or"), passwordHeading: t("signIn.passwordHeading"), email: t("signIn.email"), password: t("signIn.password"),
+    organisation: t("signIn.organisation"), submit: t("signIn.submit"), submitting: t("signIn.submitting"), forgot: t("signIn.forgot"), unavailable: t("signIn.unavailable"),
+    show: t("common.showPassword"), hide: t("common.hidePassword"), loading: t("common.loading"), ...given,
+  };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [org, setOrg] = useState(local.defaultOrg ?? "");
@@ -59,7 +65,11 @@ export function SignInShell(raw: SignInShellProps) {
     catch { /* the page shows `error` */ }
     finally { setBusy(false); }
   };
-  const message = error ? (errorText ? errorText(error.code, error.message) : error.message ?? "") : "";
+  const mapped = (code: string | null | undefined, msg: string | null | undefined) => {
+    const key = `signIn.error.${code ?? ""}`;
+    return (code && t(key as never) !== key ? t(key as never) : undefined) ?? msg ?? t("signIn.error.DEFAULT");
+  };
+  const message = error ? (errorText ? errorText(error.code, error.message) : mapped(error.code, error.message)) : "";
 
   if (loading) return <LoadingState label={s.loading} className={className} />;
   return (
