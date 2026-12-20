@@ -28,7 +28,7 @@ for (const f of files) {
 }
 
 // Shared wording: a product locale file (en.json, ar.json, ...) must not re-declare a shared string key with the identical text. Keys may be flat ("deploy.title") or nested.
-const sharedPath = join(here, "dist/shared-strings.json");
+const sharedPath = process.env.KUI_SHARED_STRINGS ?? join(here, "dist/shared-strings.json");
 if (existsSync(sharedPath)) {
   const shared = JSON.parse(readFileSync(sharedPath, "utf8"));
   const flat = (o, pre = "", out = {}) => { for (const [k, v] of Object.entries(o ?? {})) { if (v && typeof v === "object") flat(v, `${pre}${k}.`, out); else if (typeof v === "string") out[`${pre}${k}`] = v; } return out; };
