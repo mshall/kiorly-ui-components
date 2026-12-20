@@ -1,3 +1,142 @@
 # Extending
 
-Status: skeleton. The first design PR defines the extension model for this repository (extension points, versioning, consumption by pinned SHA/version, how a product requests more flexibility without a fork).
+The rule: **a product extends this library; it never forks or copies it.** If you need more flexibility than the points below, ask for a new extension point (section 9). Everything here is additive and covered by the public-API gate.
+
+Pick the lightest point that does the job, in this order: 1 theme, 2 variants, 3 slots, 4 `asChild` / render, 5 plugin registry, 6 headless primitives, 7 new component upstream.
+
+## 1. Theme overrides (CSS only, no JavaScript)
+
+Everything reads `--kx-*` semantic tokens. Override them at any scope, in an ordinary unlayered rule, which beats the library's `@layer kiorly-ui` without `!important`:
+
+```css
+/* brand a region, or the whole app */
+.checkout-page { --kx-primary: #0b5d4e; --kx-on-primary: #fff; }
+
+/* per product accent: presentation only, never severity or status */
+<html data-kiorly-product="clinic" data-theme="auto" dir="rtl" lang="ar">
+```
+
+Per-component hooks (`--kui-*`) cover the properties products ask for most. They are public API:
+
+| Component | Override points |
+|---|---|
+| Button | `--kui-button-bg`, `--kui-button-fg`, `--kui-button-border`, `--kui-button-bg-hover`, `--kui-button-radius`, `--kui-button-min-height`, `--kui-button-padding-inline` |
+| StatusPill | `--kui-pill-bg`, `--kui-pill-fg`, `--kui-pill-dot` |
+| EmptyState / ErrorState | `--kui-state-padding` |
+| TextField | `--kui-field-radius` |
+
+If you change a colour token or hook, check the pairs the components use (listed in this repo's `scripts/check-contrast.mjs`): text needs 4.5:1, borders and focus rings 3:1, in light and dark.
+
+## 2. Variants
+
+Variants are data attributes, so a product adds one with CSS and, optionally, a registry entry:
+
+```ts
+import { createRegistry } from "@kiorly/ui-components/extensions";
+
+export const registry = createRegistry().use({
+  name: "clinic.appointments",
+  variants: { Button: { pulse: { className: "clinic-pulse", attrs: { "data-emphasis": "high" } } } },
+});
+```
+```css
+.kui-button[data-variant="pulse"] { --kui-button-bg: var(--kx-accent); --kui-button-fg: var(--kx-text); }
+```
+```tsx
+<Button variant="pulse">Start visit</Button>
+```
+Built-in variants cannot be redefined or removed by a plugin (registration throws).
+
+## 3. Slots
+
+Every component exposes the parts that products legitimately change as props, named for the part, plus `classNames` for per-part styling:
+
+```tsx
+<Button startIcon={<PlusIcon />} spinner={<MyPulseLoader />} classNames={{ label: "truncate" }} loading loadingLabel={t("saving")}>
+  {t("save")}
+</Button>
+<EmptyState icon={<Illustration />} title={t("noVisits")} description={t("noVisitsHint")} action={<Button asChild><Link to="/book">{t("book")}</Link></Button>} />
+<TextField startAdornment={<SearchIcon />} endAdornment={<ClearButton />} label={t("search")} />
+```
+Icons and illustrations are always product-supplied (the library ships no icon set and no copy). Decorative slots are `aria-hidden`.
+
+## 4. `asChild` and render composition
+
+`Button` and `StatusPill` accept `asChild`: the single child element is rendered with the component's props merged in (class names concatenate, handlers of both run child first, refs merge). Use it for router links, framework `<Link>`, or an `<a download>`:
+
+```tsx
+<Button asChild variant="outline"><a href={url} download>{t("download")}</a></Button>
+```
+In `asChild` mode icons and the loading state are not injected (you own the element's content).
+
+## 5. Plugin registry and provider
+
+The registry is the one place a product teaches the library about its own domain. A plugin may add, and only add:
+
+| Field | Effect |
+|---|---|
+| `statusTones` | product status code -> tone, so `<StatusPill status="NO_SHOW">` is danger everywhere in that product |
+| `variants` | extra variant names per component (section 2) |
+| `defaults` | default props per component (`Button: { size: "lg" }`) |
+| `rtlLanguages` | extra right-to-left language codes |
+
+Rules enforced at registration (it throws): plugin names are namespaced and unique (`clinic.appointments`); a built-in variant cannot be redefined; a status code cannot be mapped to two different tones by two plugins.
+
+```tsx
+import { KiorlyUIProvider } from "@kiorly/ui-components/react";
+
+<KiorlyUIProvider registry={registry} dir={isRtl ? "rtl" : "ltr"} defaults={{ TextField: { requiredMark: "*" } }}>
+  <App />
+</KiorlyUIProvider>
+```
+Prop precedence: plugin defaults < provider defaults < props at the call site. The provider renders no DOM and is optional: every component works without it.
+
+Status label text always comes from the product (`<StatusPill status={s}>{t(\`status.${s}\`)}</StatusPill>`), never from the library.
+
+## 6. Headless primitives (a different look, same behaviour)
+
+When a product needs markup the styled components cannot give, it builds on the primitives instead of copying a component:
+
+```tsx
+import { useField, Slot } from "@kiorly/ui-components/headless";
+
+function MyFancyField({ label, error, ...input }) {
+  const f = useField({ hasError: !!error, required: input.required });
+  return (
+    <div>
+      <label {...f.labelProps}>{label}</label>
+      <MyInput {...f.controlProps} {...input} />
+      {error && <p {...f.errorProps}>{error}</p>}
+    </div>
+  );
+}
+```
+`useField` is the single place `aria-describedby`, `aria-invalid`, `aria-required` and ids are decided. `useControllableState` gives the controlled/uncontrolled contract every input needs.
+
+## 7. Right to left, Arabic and numerals (required of every extension)
+
+An extension, plugin CSS or product component built on this library must keep these true:
+- Logical CSS only (`margin-inline-start`, `inset-inline-end`, `text-align: start`); no `left` / `right`.
+- Direction-bearing icons (arrows, chevrons) carry `data-flip-rtl`; symmetrical icons do not.
+- Numbers, phone, e-mail, codes and URLs stay left to right inside RTL text: use `direction="ltr"` on fields or `dir="ltr"` / `unicode-bidi: plaintext` on spans.
+- No user-facing words in code. Arabic and English both come from the product's locale files, including `loadingLabel`, `requiredMark`, titles and descriptions.
+- Digits are Western (0-9): call `installWesternDigits()` at the app entry and normalise typed digits with `toWesternDigits`.
+- Every state has visible text, not colour alone, and keeps a 44px target.
+
+## 8. Accessibility contract for extensions
+
+Add your variants and plugin entries to the product's own tests with axe in LTR and RTL, light and dark (copy the pattern in `test/a11y/a11y.test.tsx`). Do not remove the visible focus ring (`:focus-visible` uses `--kx-focus`). Do not set `tabindex` greater than 0. Icon-only buttons need `aria-label`.
+
+## 9. What you must not do, and how to ask for more
+
+Do not copy a component file into a product, patch `dist/`, deep-import from `src/` or `dist/`, add `!important` to beat the layer, or redefine a built-in variant. `consumer-check` flags byte-identical copies in CI.
+
+To request a new extension point or component: open an issue or PR on this repository titled `request: <component> <need>` with (a) the products and files that need it, (b) the proposed prop or slot, (c) the RTL and a11y behaviour. A new slot, variant, override point or plugin field is a MINOR; a new component needs the same gates as the first five (unit tests, axe matrix, contrast pairs, snapshot, docs). Send a mailbox FYI (Clinic `_docs/agent-mailbox/`) when a public export changes, so consumers can adopt it.
+
+## 10. Writing a new component here
+
+1. Search first: this repo, then the other Kiorly repos (`AUDIT.md`). If two places need it, it belongs here; if one place needs it, keep it there until a second appears.
+2. Headless behaviour in `src/headless` if it has any; markup in `src/react/<Name>.tsx`; CSS in `src/styles/components.css` inside `@layer kiorly-ui`, tokens and logical properties only, hooks as `--kui-<component>-*`.
+3. No copy, no icons, no network. Props named per section 7 of `ARCHITECTURE.md`; slots for parts; `classNames`; `asChild` when it renders an interactive element.
+4. Tests: behaviour in `test/components.test.tsx`, add it to the axe gallery, add any new colour pair to `scripts/check-contrast.mjs`.
+5. `npm run build && npm run api:update`, add a CHANGELOG line, run `npm run verify`.

@@ -1,0 +1,26 @@
+name: release
+# Tag `vX.Y.Z` -> verify, pack, and attach the tarball to a GitHub release. Products pin the release tarball (like the other Kiorly libraries) or the tag's commit SHA.
+# Free: GitHub-hosted runner, GITHUB_TOKEN only, no registry, no secrets.
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+      - name: Tag must match package.json
+        run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - run: npm run verify
+      - name: Pack
+        run: npm pack --ignore-scripts
+      - name: Release with tarball and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum kiorly-ui-components-*.tgz > SHA256SUMS.txt
+          gh release create "${GITHUB_REF_NAME}" kiorly-ui-components-*.tgz SHA256SUMS.txt --title "${GITHUB_REF_NAME}" --notes-file CHANGELOG.md --verify-tag
