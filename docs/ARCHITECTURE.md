@@ -31,10 +31,10 @@ docs/                   this folder
 
 Dependency direction is one way: `tokens` -> `core` -> `i18n` / `extensions` -> `headless` -> `react` -> (future) `patterns`. A lower layer never imports a higher one. A product can stop at any layer: tokens only (Dental static pages), headless only (a product with its own look), or the styled components.
 
-Planned layers, same rules (see `AUDIT.md` for the ranking):
-- `patterns/` (wave 2): compositions that more than one product repeats, e.g. app shell, sign-in shell, deploy-version banner, card board, slot picker. Built from `react/` and `headless/`, with slots for product content.
+Layers added in 0.2.0 and planned, same rules (see `AUDIT.md` for the ranking):
+- `patterns/` (built in 0.2.0: SlotPicker, SignInShell, AppShell; next: deploy-version banner, logo): compositions that more than one product repeats. Built from `react/` and `headless/`, with slots for product content. The ported card kit keeps its own class prefixes (`kc-*`, `kx-rail*`) so existing markup keeps working; new components use `kui-*`.
 - `native/` (wave 3): React Native components for the Expo apps over the same tokens and headless logic. Same prop names and the same variant names as the web components.
-- `static/` (wave 2): the framework-free CSS (and a few lines of vanilla JS) for Dental, Radiology and the Account pages, so the vertical framework stops carrying its own copy.
+- `static/` (built in 0.2.0): the framework-free CSS (and two small vanilla scripts) for Dental, Radiology and the Account pages, so the vertical framework stops carrying its own copy. Each page imports the files it needs; the same tokens drive all targets.
 
 ## 3. Public API
 
@@ -43,11 +43,14 @@ The public API is exactly: the exports map, the named exports of each JS entry, 
 | Entry | Contents |
 |---|---|
 | `@kiorly/ui-components` | framework-free: core, numerals, registry, token helpers |
-| `/react` | components and provider |
+| `/react` | components (Button, StatusPill, states, TextField, PhoneField, SelectField, Dialog, Sheet) and provider |
+| `/patterns` | SlotPicker, SignInShell, AppShell |
+| `/cards`, `/shell`, `/dashboard` | the card kit, shell pieces (rail, palette, density) and the dashboard engine moved from the per-product copies |
 | `/headless` | `Slot`, `useField`, `useControllableState` |
 | `/extensions` | `createRegistry`, plugin types |
 | `/core`, `/i18n`, `/tokens` | the same pieces on their own |
-| `/tokens.css`, `/styles.css`, `/shadcn-bridge.css`, `/tailwind-preset` | CSS and preset |
+| `/tokens.css`, `/styles.css`, `/cards.css`, `/paper.css`, `/shell.css`, `/shadcn-bridge.css`, `/tailwind-preset` | CSS and preset |
+| `/static/*` | framework-free bundle (CSS and two small vanilla scripts) for Dental, Radiology and static Account pages |
 
 ## 4. Targets and requirements
 

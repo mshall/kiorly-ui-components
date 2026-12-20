@@ -2,7 +2,19 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
-## 0.1.0 (unreleased)
+## 0.2.0 (unreleased)
+### Added (wave 2)
+- `/cards`: the card kit (`Card`, `Stat`, `Bars`, `Dial`, `Progress`, `CardList`, `Chip`, `Switch`, `CardState`, count-up hooks) with `cards.css` generated here (`src/cards/source`) and `paper.css`. Moved from the per-product vendored copies.
+- `/shell`: `useRail`, `RailToggle`, `useDensity`, `CommandPalette`, `filterCommands`; `shell.css`.
+- `/dashboard`: dashboard engine and `Dashboard` view.
+- `/react`: `Dialog`, `Sheet` (native `<dialog>`: focus trap, Escape and focus return from the platform), `SelectField` (native select with field wiring).
+- `/patterns`: `SlotPicker` (radio group, RTL-aware arrow keys), `SignInShell` (all words supplied by the product), `AppShell` (skip link, named landmarks, collapsible rail).
+- `static/*`: framework-free bundle for Dental, Radiology and the Account site (`kiorly-tokens.css`, `kiorly-cards.css`, `kiorly-paper.css`, `kiorly-shell.css`, `kiorly-ui.css`, `kiorly-cards.js`, `kiorly-shell.js`).
+- Contrast gate covers the card-kit palette (46 more pairs).
+### Breaking (0.x)
+- The card kit's default brand key (the retired brand name) is now `kiorly` (`data-kc-brand="kiorly"`, also the default look). No product sets the old key today, so no consumer is affected.
+
+## 0.1.0
 ### Added
 - Tokens: `@kiorly/ui-components/tokens.css`, `/tokens` (typed theme for React and React Native), `/tailwind-preset`, `/shadcn-bridge.css`. Generated from `tokens/tokens.json` and `tokens/brand-registry.json`; parity with the per-product copies verified byte for byte (comment header aside) on 20 Dec 2026.
 - Core: `cx`, direction helpers (`isRtlLanguage`, `directionFor`, `registerRtlLanguage`), `applyTheme`.

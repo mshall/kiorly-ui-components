@@ -4,72 +4,72 @@
     {
       "sha256": "ad41c3a4e4798357bfa4265ab4030cfb7f35316c47c58548b47932bfd34eeab3",
       "file": "Cards.tsx",
-      "replacedBy": "card kit (wave 2)"
+      "replacedBy": "@kiorly/ui-components/cards"
     },
     {
       "sha256": "4d11a7ec9f96a6f4657d57c21f0e6eb8f9248bf6f51f8fe91003259600129add",
       "file": "KiorlyLogo.web.tsx",
-      "replacedBy": "logo (wave 2)"
+      "replacedBy": "logo (wave 3 queue: /brand)"
     },
     {
       "sha256": "3a25860e2589a5c760a6d24d213c4b4fc3f69d4a4d0fe59df13d8a4052df2f07",
       "file": "ShellKit.tsx",
-      "replacedBy": "app shell kit (wave 2)"
+      "replacedBy": "@kiorly/ui-components/shell (+ /shell.css)"
     },
     {
       "sha256": "bb62e850be00e21f7f208f24c69f2844ad40842b7245de4884d0b1e5b15ba423",
       "file": "cards.css",
-      "replacedBy": "card kit (wave 2: @kiorly/ui-components/cards)"
+      "replacedBy": "@kiorly/ui-components/cards (+ /cards.css)"
     },
     {
       "sha256": "0f54c24675e8a2bcca29ff430665527c29042685897b8cd8e43ba7daa2d237fb",
       "file": "cards.tsx",
-      "replacedBy": "card kit (wave 2)"
+      "replacedBy": "@kiorly/ui-components/cards"
     },
     {
       "sha256": "e7e58cb42d488d1c68ff455bd1dc4b1566df7ea0e74905b2ffc8191ef6aa0486",
       "file": "cards.tsx",
-      "replacedBy": "card kit (wave 2)"
+      "replacedBy": "@kiorly/ui-components/cards"
     },
     {
       "sha256": "1b6ea337ae42f6f521e6dd4a2647ccd099b84f56c31192cd44ee1d8f80bab351",
       "file": "command-filter.ts",
-      "replacedBy": "command palette filter (wave 2)"
+      "replacedBy": "@kiorly/ui-components/shell (filterCommands)"
     },
     {
       "sha256": "f018dccd8918c5dc5a07671363fbdbee6d68814295845cf7a5c1a1d4333fa11e",
       "file": "dashboard-engine.ts",
-      "replacedBy": "dashboard engine (wave 2)"
+      "replacedBy": "@kiorly/ui-components/dashboard"
     },
     {
       "sha256": "3dc7c8eca623f24c641c820b40e0930edaaf63cabaf0a147cbc91d91e896c389",
       "file": "deploy-version.ts",
-      "replacedBy": "deploy version banner logic (wave 2)"
+      "replacedBy": "deploy-version banner (wave 3 queue)"
     },
     {
       "sha256": "89cfc5ce7f3aa8b9db35704f22a0ac4a743f5d2a4fb1f77acd7d06118fe42050",
       "file": "page-title.ts",
-      "replacedBy": "usePageTitle (wave 2)"
+      "replacedBy": "usePageTitle (wave 3 queue)"
     },
     {
       "sha256": "027994d53d99e3bad51b9f331b151ebee1a91b2ba01c8d70dbe599ca1fbbe9f7",
       "file": "paper.css",
-      "replacedBy": "card kit paper (wave 2)"
+      "replacedBy": "@kiorly/ui-components/paper.css"
     },
     {
       "sha256": "31ea3567e507916ae144676e3e311cc15661ed205ea845ae48a686ffde26e08c",
       "file": "paper.css",
-      "replacedBy": "card kit paper (wave 2)"
+      "replacedBy": "@kiorly/ui-components/paper.css"
     },
     {
       "sha256": "c18e8dc468ac5a33fc26c8b664d91328218dca1a2ed829170fa63b58b6f7b927",
       "file": "paper.css",
-      "replacedBy": "card kit paper (wave 2)"
+      "replacedBy": "@kiorly/ui-components/paper.css"
     },
     {
       "sha256": "ca91210600b4019736968a60f091090116efcba2e43d91036ae4c57a6c75cdf9",
       "file": "paper.css",
-      "replacedBy": "card kit paper (wave 2)"
+      "replacedBy": "@kiorly/ui-components/paper.css"
     },
     {
       "sha256": "190ad7a7f6975540976062b28fd920b699d7999a9e62e4698621ee77d0df8c64",
@@ -79,7 +79,7 @@
     {
       "sha256": "7dc7c72e800b6c64d219aad6b3e2087bc63cd16a3bf3ac5efe3129d05437852e",
       "file": "shell.css",
-      "replacedBy": "app shell kit (wave 2)"
+      "replacedBy": "@kiorly/ui-components/shell (+ /shell.css)"
     },
     {
       "sha256": "b640dd591699e0a202e7c85ec3a5d4e68928943d101fedc1899751e07c056e02",
@@ -89,7 +89,7 @@
     {
       "sha256": "4bda8c0ad22424651373e4a3c5e1e56bf992ea7790f33d00b984abec345817c6",
       "file": "unified-sign-in.tsx",
-      "replacedBy": "unified sign-in (wave 2)"
+      "replacedBy": "@kiorly/ui-components/patterns SignInShell"
     },
     {
       "sha256": "7a3992a706b17e89aabeaf39108b9ee7e7c9be1da3be9b9d2a06a6e39d6e075f",

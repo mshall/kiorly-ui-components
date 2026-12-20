@@ -1,6 +1,6 @@
 {
   "name": "@kiorly/ui-components",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Kiorly shared UI: design tokens, headless primitives and styled React components with RTL, dark and light themes and accessibility built in. No built-in copy, no network, no secrets.",
   "license": "UNLICENSED",
   "private": false,
@@ -75,6 +75,46 @@
         "default": "./dist/react.cjs"
       }
     },
+    "./patterns": {
+      "import": {
+        "types": "./dist/patterns.d.ts",
+        "default": "./dist/patterns.js"
+      },
+      "require": {
+        "types": "./dist/patterns.d.cts",
+        "default": "./dist/patterns.cjs"
+      }
+    },
+    "./cards": {
+      "import": {
+        "types": "./dist/cards.d.ts",
+        "default": "./dist/cards.js"
+      },
+      "require": {
+        "types": "./dist/cards.d.cts",
+        "default": "./dist/cards.cjs"
+      }
+    },
+    "./shell": {
+      "import": {
+        "types": "./dist/shell.d.ts",
+        "default": "./dist/shell.js"
+      },
+      "require": {
+        "types": "./dist/shell.d.cts",
+        "default": "./dist/shell.cjs"
+      }
+    },
+    "./dashboard": {
+      "import": {
+        "types": "./dist/dashboard.d.ts",
+        "default": "./dist/dashboard.js"
+      },
+      "require": {
+        "types": "./dist/dashboard.d.cts",
+        "default": "./dist/dashboard.cjs"
+      }
+    },
     "./extensions": {
       "import": {
         "types": "./dist/extensions.d.ts",
@@ -99,6 +139,10 @@
     "./styles.css": "./dist/styles.css",
     "./tailwind-preset": "./dist/tailwind-preset.cjs",
     "./shadcn-bridge.css": "./dist/shadcn-bridge.css",
+    "./cards.css": "./dist/cards.css",
+    "./paper.css": "./dist/paper.css",
+    "./shell.css": "./dist/shell.css",
+    "./static/*": "./dist/static/*",
     "./package.json": "./package.json"
   },
   "peerDependencies": {

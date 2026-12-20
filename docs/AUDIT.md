@@ -47,7 +47,7 @@ An independent line-level scan (10-line window clones, same-name exports, CSS cu
 | The generated logo model and geometry files (`generated`, `model`) are duplicated in 7 repositories, 11 files each (about 1,700 redundant lines): bigger than the web logo component alone. | Logo moves up: first item of wave 2 after the card kit, as `/brand` (geometry model, web and native renderers, product accent). |
 | Card-kit CSS is in 6 repositories (about 1,860 lines), paper CSS 6 (580), `Cards` 5 (560), dashboard engine 4 (600), shell kit 5 (280), unified sign-in 4 repositories including the Account login package (360), deploy-version logic and its tests 3 (about 900). | Confirms wave 2 order by redundant lines: card kit (CSS, paper, `Cards`, dashboard engine, shell kit), logo, unified sign-in, deploy-version, then dialogs and pickers. |
 
-Updated wave 2 order (largest measured redundancy first): 1 card kit, 2 logo and brand model, 3 sign-in shell, 4 app shell and deploy-version banner, 5 Dialog / Sheet / Select, 6 slot picker, 7 `/static` bundle. The tokens, bridge, Tailwind preset (5 repositories, 666 lines) and digits are already in 0.1.0.
+Updated wave 2 order (largest measured redundancy first): 1 card kit, 2 logo and brand model, 3 sign-in shell, 4 app shell and deploy-version banner, 5 Dialog / Sheet / Select, 6 slot picker, 7 `/static` bundle. Status in 0.2.0: items 1, 3, 4 (app shell only), 5, 6 and 7 are built; the logo model and the deploy-version banner are next (wave 2b), then toast, date/time field and file upload. The tokens, bridge, Tailwind preset (5 repositories, 666 lines) and digits are already in 0.1.0.
 
 ## What wave 1 covers
 

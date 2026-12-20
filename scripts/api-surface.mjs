@@ -3,7 +3,7 @@
 //   node scripts/api-surface.mjs --write   regenerate the snapshot (after an intended, additive change: MINOR; removal or rename: MAJOR)
 //   node scripts/api-surface.mjs --check   fail when the built package differs from the snapshot, naming exactly what was removed (breaking) or added
 // Needs `npm run build` first.
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
@@ -29,6 +29,9 @@ async function snapshot() {
     exportsMap: Object.keys(pkg.exports).sort(),
     entries,
     cssClasses: uniq([...styles.matchAll(/\.(kui-[a-z0-9_-]+)/g)].map((m) => m[1])),
+    cardKitClasses: uniq([...css("cards.css").matchAll(/\.(kc-[a-z0-9_-]+)/g)].map((m) => m[1])),
+    shellClasses: uniq([...css("shell.css").matchAll(/\.(kx-[a-z0-9_-]+)/g)].map((m) => m[1])),
+    staticFiles: readdirSync(`${root}/dist/static`).sort(),
     overridePoints: uniq([...styles.matchAll(/var\(--(kui-[a-z0-9-]+)/g)].map((m) => m[1])),
     tokenVariables: uniq([...tokens.matchAll(/(?:^|\s)--((?:kx|kiorly|kl)-[a-z0-9_-]+):/gm)].map((m) => m[1])),
   };
@@ -39,6 +42,9 @@ const flat = (s) => {
   s.exportsMap.forEach((k) => out.add(`exports-map ${k}`));
   for (const [k, names] of Object.entries(s.entries)) names.forEach((n) => out.add(`export ${k} :: ${n}`));
   s.cssClasses.forEach((c) => out.add(`css-class .${c}`));
+  s.cardKitClasses.forEach((c) => out.add(`card-kit-class .${c}`));
+  s.shellClasses.forEach((c) => out.add(`shell-class .${c}`));
+  s.staticFiles.forEach((c) => out.add(`static-file ${c}`));
   s.overridePoints.forEach((c) => out.add(`override --${c}`));
   s.tokenVariables.forEach((c) => out.add(`token --${c}`));
   return out;
