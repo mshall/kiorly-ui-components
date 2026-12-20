@@ -2,6 +2,16 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## 0.3.0 (unreleased)
+### Added (wave 2b)
+- `/strings`: shared English and Arabic default packs, `createTranslate`, `registerStringPack`, `useStrings` (in `/react`), plugin `strings`, provider `lang` and `strings`. Override order in EXTENDING.md section 11.
+- `/brand`: `KiorlyLogo` and the logo model (geometry generated from the founder SVGs, accent from the product registry).
+- `/react`: `Toaster` (with `toast()` store in the root entry), `DateTimeField` (+ `toInputValue`, `fromInputValue` in `/i18n`), `FileField` (+ pure `validateFiles`, `matchesAccept` in `/headless`).
+- `/deploy`: `DeployVersionBanner` and the framework-free deploy watcher.
+- `consumer-check.mjs` also fails when a locale file re-declares a shared string key identically.
+### Changed
+- `SignInShell`, `AppShell`, `Dialog`, `Button` (loading), `StatusPill`, `EmptyState`, `ErrorState`, `LoadingState`: wording props are now optional and default to the shared pack. `SignInShell` `labels` is partial; a known server error code shows the shared wording.
+
 ## 0.2.0 (unreleased)
 ### Added (wave 2)
 - `/cards`: the card kit (`Card`, `Stat`, `Bars`, `Dial`, `Progress`, `CardList`, `Chip`, `Switch`, `CardState`, count-up hooks) with `cards.css` generated here (`src/cards/source`) and `paper.css`. Moved from the per-product vendored copies.

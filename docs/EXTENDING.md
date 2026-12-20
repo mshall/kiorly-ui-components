@@ -122,6 +122,23 @@ function MyFancyField({ label, error, ...input }) {
 - `AppShell` gives the landmarks and skip link; the product supplies the navigation, header and the rail state (`useRail` from `/shell` persists it).
 - Static pages: link `static/kiorly-tokens.css`, `kiorly-ui.css`, `kiorly-cards.css`, `kiorly-paper.css` and `kiorly-shell.css`, and load `kiorly-cards.js` / `kiorly-shell.js` as module scripts (no inline script, CSP safe). No build step is required on the consumer side.
 
+## 11. Shared wording (string packs) and the override order
+
+Wording that is identical in every product lives ONCE in `src/strings/packs.ts` (English and Arabic, keys such as `common.close`, `status.PAID`, `signIn.error.RATE_LIMITED`, `deploy.title`, `file.error.tooLarge`). Components read it through `useStrings()`; the language comes from `KiorlyUIProvider lang`, else the document `lang`, else English. A language without a pack falls back to English per key; add one with `registerStringPack("fr", {...})`.
+
+Override order, later wins:
+1. shared pack for the language (English fills any gap)
+2. plugin `strings`: `createRegistry().use({ name: "clinic.words", strings: { ar: { "common.save": "..." } } })`. Two plugins giving different text for the same key and language throw.
+3. provider `strings`: `<KiorlyUIProvider lang="ar" strings={{ ... }}>` for one app.
+4. the component's own `strings` prop (or an explicit label prop such as `closeLabel`, `title`) for one place.
+
+Rules:
+- Put a word in the pack only if it means the same thing in every product. Domain words (appointment, prescription, test) stay in the product's locale files and are passed as props; components that need them take a `strings` prop with the shared pack as default.
+- Never fork a component to change a word: override the key.
+- Keys are public API. Add freely; renaming or removing is a MAJOR change. A test requires Arabic to cover exactly the English keys.
+- Products must not re-declare a shared key with identical text: `scripts/consumer-check.mjs` fails on a locale file (`en.json`, `ar.json`) that does. Different text is an override and is allowed (prefer the provider `strings` map so the intent is explicit).
+- Interpolation uses `{name}` placeholders.
+
 ## 7. Right to left, Arabic and numerals (required of every extension)
 
 An extension, plugin CSS or product component built on this library must keep these true:
