@@ -211,4 +211,5 @@ fs.writeFileSync(path.join(out, "shadcn-bridge.css"), `/* GENERATED from tokens/
 :root[data-theme="dark"], .dark {\n${bridge(D, "dark")}\n}
 `);
 fs.writeFileSync(path.join(out, "tokens.resolved.json"), JSON.stringify({ ramps }, null, 2));
+fs.writeFileSync(path.join(out, "cards.css"), require(path.join(root, "src/cards/source/build.cjs")).build());
 console.log("tokens built", Object.keys(ramps));

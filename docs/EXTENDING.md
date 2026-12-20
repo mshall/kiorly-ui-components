@@ -113,6 +113,15 @@ function MyFancyField({ label, error, ...input }) {
 ```
 `useField` is the single place `aria-describedby`, `aria-invalid`, `aria-required` and ids are decided. `useControllableState` gives the controlled/uncontrolled contract every input needs.
 
+## 6b. Overlays, pickers and patterns (0.2.0)
+
+- `Dialog` / `Sheet` use the native `<dialog>` element: the platform gives the focus trap, inert background, Escape and focus return. You own the state (`open`, `onOpenChange`); `dismissible={false}` for a step that must be finished; slots `footer`, `closeLabel`; `side="start" | "end" | "bottom"` for sheets (logical edges).
+- `SelectField` is a styled native `<select>` with the same label / description / error wiring as `TextField`. If a design needs a custom listbox, build it on `useField` instead of replacing this.
+- `SlotPicker` takes already-formatted groups and labels (the product owns timezone, calendar and wording), exposes one tab stop and RTL-aware arrow keys.
+- `SignInShell` renders the order and visibility the server decides (passport button, separator, e-mail form); labels, the error-code-to-words map (`errorText`) and the second-step form (`localSlot`) are the product's.
+- `AppShell` gives the landmarks and skip link; the product supplies the navigation, header and the rail state (`useRail` from `/shell` persists it).
+- Static pages: link `static/kiorly-tokens.css`, `kiorly-ui.css`, `kiorly-cards.css`, `kiorly-paper.css` and `kiorly-shell.css`, and load `kiorly-cards.js` / `kiorly-shell.js` as module scripts (no inline script, CSP safe). No build step is required on the consumer side.
+
 ## 7. Right to left, Arabic and numerals (required of every extension)
 
 An extension, plugin CSS or product component built on this library must keep these true:

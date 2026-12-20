@@ -61,5 +61,20 @@ for (const [id, p] of Object.entries(reg.products)) {
     if (r < 4.5) { bad++; console.log(`FAIL ${mode.padEnd(5)} product ${id} text on accent soft: ${r.toFixed(2)} (min 4.5)`); }
   }
 }
+// card kit (warm paper surfaces): every text colour on the tile, per theme and per product accent
+const { createRequire } = await import("node:module");
+const kit = createRequire(import.meta.url)("../src/cards/source/tokens.cjs");
+let kitPairs = 0;
+const check = (fg, bg, min, what) => { kitPairs++; const r = ratio(fg, bg); if (r < min) { bad++; console.log(`FAIL card kit ${what}: ${r.toFixed(2)} (min ${min})`); } };
+for (const mode of ["light", "dark"]) {
+  const t = kit.themes[mode];
+  for (const k of ["ink", "muted", "primary", "danger", "warning", "success"]) check(t[k], t.tile, 4.5, `${mode} ${k} on tile`);
+  check(t["on-primary"], t.primary, 4.5, `${mode} on-primary on primary`);
+  for (const [name, b] of Object.entries(kit.brands)) {
+    check(b[mode]["accent-text"], t.tile, 4.5, `${mode} ${name} accent-text on tile`);
+    check(b[mode]["on-chip"], b[mode].chip, 4.5, `${mode} ${name} chip label`);
+  }
+}
+console.log(`card kit contrast pairs checked: ${kitPairs}`);
 if (bad) { console.error(`${bad} contrast pair(s) below the WCAG minimum`); process.exit(1); }
 console.log(`contrast: all ${PAIRS.length * 2 + Object.keys(reg.products).length * 2} pairs pass`);

@@ -1,7 +1,8 @@
 import { render } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
-import { Button, EmptyState, ErrorState, LoadingState, PhoneField, Skeleton, StatusPill, TextField } from "../../src/react";
+import { Button, Dialog, EmptyState, ErrorState, LoadingState, PhoneField, SelectField, Skeleton, StatusPill, TextField } from "../../src/react";
+import { AppShell, SignInShell, SlotPicker } from "../../src/patterns";
 
 /** Run axe over every component in LTR+light, RTL+dark and RTL+light. Colour contrast is checked separately on the tokens (scripts/check-contrast.mjs). */
 async function violations(node: HTMLElement) {
@@ -25,6 +26,10 @@ const Gallery = () => (
     <TextField label="Name" description="As on ID" />
     <TextField label="Email" type="email" error="Invalid e-mail" required requiredMark="*" />
     <PhoneField label="Phone" />
+    <SelectField label="City" placeholder="Choose" options={[{ value: "c", label: "Cairo" }]} />
+    <SlotPicker label="Pick a time" groups={[{ id: "d", label: "Mon", slots: [{ id: "a", label: "09:00" }, { id: "b", label: "09:30", disabled: true }] }]} />
+    <SignInShell labels={{ passport: "Passport", or: "or", passwordHeading: "Password sign-in", email: "E-mail", password: "Password", submit: "Sign in", submitting: "Signing in", unavailable: "n/a", show: "Show", hide: "Hide", loading: "Loading" }} passport={{ available: true, onStart: () => {} }} local={{ enabled: true, onSubmit: async () => {} }} />
+    <Dialog open={false} onOpenChange={() => {}} title="Dialog title" closeLabel="Close">content</Dialog>
   </main>
 );
 
@@ -45,4 +50,11 @@ describe("accessibility (axe)", () => {
       expect(await violations(container)).toEqual([]);
     });
   }
+});
+
+describe("accessibility (axe): AppShell", () => {
+  it("landmarks are valid", async () => {
+    const { container } = render(<AppShell skipLabel="Skip" railLabel="Main" rail={<a href="/">Home</a>} header={<span>Top</span>}><h1>Page</h1></AppShell>);
+    expect(await violations(container)).toEqual([]);
+  });
 });

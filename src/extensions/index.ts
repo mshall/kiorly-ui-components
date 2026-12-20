@@ -13,7 +13,7 @@ import { registerRtlLanguage } from "../core";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger" | "product";
 
-export type ComponentName = "Button" | "StatusPill" | "EmptyState" | "ErrorState" | "LoadingState" | "TextField" | "PhoneField";
+export type ComponentName = "Button" | "StatusPill" | "EmptyState" | "ErrorState" | "LoadingState" | "TextField" | "PhoneField" | "SelectField" | "Dialog" | "Sheet" | "SlotPicker" | "SignInShell" | "AppShell";
 
 export interface VariantExtension {
   className?: string;
