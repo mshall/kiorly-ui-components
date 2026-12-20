@@ -15,5 +15,7 @@ Goal: catch an unintended pixel change in any shared component before it reaches
 - A baseline change in a PR must be explained in the PR body (which component, why).
 - Determinism checks: the job runs twice in CI and fails if the two runs differ.
 
+Status: the gallery, Playwright config, `visual` and `visual-update-baselines` workflows are in. The first baselines come from running the manual workflow on a PR branch; until then `visual` reports missing baselines (plain job, not in `ci-required`).
+
 ## Done when
 Gallery builds, two stable runs agree, the manual update workflow produced one reviewed baseline commit, and the job is listed in `ci-required`.

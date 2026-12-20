@@ -198,15 +198,19 @@
     "tokens:check": "npm run build:tokens && git diff --exit-code -- src/generated",
     "verify": "npm run tokens:check && npm run typecheck && npm run test && npm run build && npm run a11y && npm run api:check && npm run naming && npm run pack:smoke",
     "pack:smoke": "node scripts/pack-smoke.mjs",
-    "consumer-check": "node scripts/consumer-check.mjs"
+    "consumer-check": "node scripts/consumer-check.mjs",
+    "gallery:build": "npm run build && node scripts/build-gallery.mjs",
+    "visual": "npm run gallery:build && playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "axe-core": "^4.14.1",
+    "http-server": "14.1.1",
     "jsdom": "^31.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

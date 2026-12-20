@@ -1,0 +1,25 @@
+name: visual-update-baselines
+# Manual. Run on a PR branch (never main). Regenerates baselines on the CI image and pushes ONE commit to that branch so the PNG changes are reviewed in the PR diff.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+      - run: npx playwright install --with-deps chromium
+      - run: npm run gallery:build
+      - run: npx playwright test --update-snapshots
+      - name: Commit changed baselines
+        run: |
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add visual/baselines
+          git diff --cached --quiet && { echo "no baseline changes"; exit 0; }
+          git commit -m "test(visual): update baselines [skip ci]"
+          git push
