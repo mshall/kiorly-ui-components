@@ -7,3 +7,6 @@ dist/
 vendor/
 *.tgz
 coverage/
+gallery/dist/
+test-results/
+playwright-report/

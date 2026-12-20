@@ -1,0 +1,31 @@
+name: visual
+# Visual regression (plain job, NOT in ci-required until two weeks of stable green). Compares the static gallery with the committed baselines.
+on:
+  pull_request:
+    paths: ["src/**", "gallery/**", "visual/**", "tokens/**", "playwright.config.ts", ".github/workflows/visual.yml"]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+      - id: base
+        name: Baselines present?
+        run: |
+          if ls visual/baselines/*.png >/dev/null 2>&1; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "::notice::no visual baselines committed yet: comparison skipped (bootstrap). Run visual-update-baselines once it is on main."; fi
+      - if: steps.base.outputs.present == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Compare (run 1)
+        if: steps.base.outputs.present == 'true'
+        run: npm run visual
+      - name: Compare (run 2, determinism)
+        if: steps.base.outputs.present == 'true'
+        run: npx playwright test
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        if: failure()
+        with:
+          name: visual-diff
+          path: test-results/
