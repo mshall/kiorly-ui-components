@@ -25,7 +25,7 @@ installWesternDigits();                       // once, in the app entry
 <StatusPill tone="success">{t("status.confirmed")}</StatusPill>
 <PhoneField label={t("phone")} onValueChange={setPhone} />
 ```
-Words always come from the caller (the library has no built-in copy), so English and Arabic live in the product's locale files. Set `dir`, `lang`, `data-theme` and `data-kiorly-product` on the root (`applyTheme` helps).
+Common wording (actions, states, statuses, sign-in, deploy banner, file and date fields) ships once as English and Arabic default packs and is overridable per product; only domain words live in the product's locale files (EXTENDING.md section 11). Set `dir`, `lang`, `data-theme` and `data-kiorly-product` on the root (`applyTheme` helps).
 
 Pin a release tarball (default) or a commit SHA; see ARCHITECTURE section 5.
 

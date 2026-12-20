@@ -10,10 +10,11 @@
  * A plugin never replaces a built-in: it cannot remove a variant, retarget a built-in tone or mutate another plugin's entries. Conflicts throw at registration.
  */
 import { registerRtlLanguage } from "../core";
+import type { StringMap } from "../strings";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger" | "product";
 
-export type ComponentName = "Button" | "StatusPill" | "EmptyState" | "ErrorState" | "LoadingState" | "TextField" | "PhoneField" | "SelectField" | "Dialog" | "Sheet" | "SlotPicker" | "SignInShell" | "AppShell";
+export type ComponentName = "Button" | "StatusPill" | "EmptyState" | "ErrorState" | "LoadingState" | "TextField" | "PhoneField" | "SelectField" | "Dialog" | "Sheet" | "SlotPicker" | "SignInShell" | "AppShell" | "FileField" | "DateTimeField" | "Toaster" | "DeployVersionBanner";
 
 export interface VariantExtension {
   className?: string;
@@ -28,6 +29,8 @@ export interface UiPlugin {
   variants?: Partial<Record<ComponentName, Record<string, VariantExtension>>>;
   defaults?: Partial<Record<ComponentName, Record<string, unknown>>>;
   rtlLanguages?: string[];
+  /** Wording overrides per base language (`{ ar: { "common.save": "..." } }`). Layer 2 of the override order. */
+  strings?: Record<string, StringMap>;
 }
 
 const NAME = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/;
@@ -42,6 +45,7 @@ export interface Registry {
   tone(status: string | null | undefined, fallback?: Tone): Tone;
   variant(component: ComponentName, name: string): VariantExtension | undefined;
   defaults(component: ComponentName): Record<string, unknown>;
+  strings(lang: string): StringMap;
 }
 
 export function createRegistry(): Registry {
@@ -49,6 +53,7 @@ export function createRegistry(): Registry {
   const tones = new Map<string, Tone>();
   const variants = new Map<string, VariantExtension>();
   const defaults = new Map<ComponentName, Record<string, unknown>>();
+  const strings = new Map<string, Record<string, string>>();
   const reg: Registry = {
     use(p) {
       if (!NAME.test(p.name)) throw new Error(`plugin name "${p.name}" must be namespaced, e.g. "clinic.appointments"`);
@@ -67,6 +72,16 @@ export function createRegistry(): Registry {
         }
       }
       for (const [c, d] of Object.entries(p.defaults ?? {})) defaults.set(c as ComponentName, { ...(defaults.get(c as ComponentName) ?? {}), ...d });
+      for (const [lang, map] of Object.entries(p.strings ?? {})) {
+        const base = lang.toLowerCase().split(/[-_]/)[0]!;
+        const cur = strings.get(base) ?? {};
+        for (const [k, v] of Object.entries(map)) {
+          if (typeof v !== "string") continue;
+          if (k in cur && cur[k] !== v) throw new Error(`string "${k}" (${base}) already overridden differently by another plugin`);
+          cur[k] = v;
+        }
+        strings.set(base, cur);
+      }
       for (const l of p.rtlLanguages ?? []) registerRtlLanguage(l);
       names.add(p.name);
       return reg;
@@ -75,6 +90,7 @@ export function createRegistry(): Registry {
     tone: (status, fallback = "neutral") => (status ? tones.get(status.toUpperCase()) ?? fallback : fallback),
     variant: (c, n) => variants.get(`${c}:${n}`),
     defaults: (c) => defaults.get(c) ?? {},
+    strings: (lang) => strings.get(lang.toLowerCase().split(/[-_]/)[0]!) ?? {},
   };
   return reg;
 }

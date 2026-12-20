@@ -120,3 +120,34 @@ export function useControllableState<T>(o: { value?: T; defaultValue: T; onChang
   }, [controlled]);
   return [controlled ? (o.value as T) : inner, set];
 }
+
+/* ---------------------------------------------------------------- File validation (pure) */
+
+export type FileRejectReason = "tooLarge" | "wrongType" | "tooMany";
+export interface FileRules { accept?: string; maxSizeBytes?: number; maxFiles?: number }
+export interface FileLike { name: string; size: number; type: string }
+
+/** `accept` follows the HTML attribute: `.pdf,image/*,image/png`. Matching is by extension or MIME type; an empty `accept` accepts anything. */
+export function matchesAccept(file: FileLike, accept?: string): boolean {
+  const rules = (accept ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  if (rules.length === 0) return true;
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  return rules.some((r) => (r.startsWith(".") ? name.endsWith(r) : r.endsWith("/*") ? type.startsWith(r.slice(0, -1)) : type === r));
+}
+
+/**
+ * Split a selection into accepted and rejected files. Pure and synchronous: it looks only at name, size and declared type, never at content, and never
+ * creates previews. `existing` counts toward `maxFiles`. Content checks (magic bytes, malware scan) are the product's server-side job.
+ */
+export function validateFiles<F extends FileLike>(incoming: readonly F[], rules: FileRules = {}, existing = 0): { accepted: F[]; rejected: Array<{ file: F; reason: FileRejectReason }> } {
+  const accepted: F[] = [];
+  const rejected: Array<{ file: F; reason: FileRejectReason }> = [];
+  for (const file of incoming) {
+    if (!matchesAccept(file, rules.accept)) rejected.push({ file, reason: "wrongType" });
+    else if (rules.maxSizeBytes !== undefined && file.size > rules.maxSizeBytes) rejected.push({ file, reason: "tooLarge" });
+    else if (rules.maxFiles !== undefined && existing + accepted.length >= rules.maxFiles) rejected.push({ file, reason: "tooMany" });
+    else accepted.push(file);
+  }
+  return { accepted, rejected };
+}
