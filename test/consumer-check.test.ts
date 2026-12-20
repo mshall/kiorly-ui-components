@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { sharedStrings } from "../src/strings";
 
 describe("consumer duplicate gate", () => {
   it("known-copies.json holds sha256 hashes only", () => {
@@ -35,7 +36,9 @@ describe("consumer duplicate string gate", () => {
       execFileSync("git", ["init", "-q"], { cwd: dir });
       writeFileSync(join(dir, "en.json"), JSON.stringify({ deploy: { later: "Later" }, own: { word: "x" } }));
       execFileSync("git", ["add", "."], { cwd: dir });
-      const run = () => spawnSync("node", [join(process.cwd(), "scripts/consumer-check.mjs"), dir], { encoding: "utf8" });
+      const pack = join(dir, "..", `kui-shared-${process.pid}.json`);
+      writeFileSync(pack, JSON.stringify({ en: sharedStrings("en"), ar: sharedStrings("ar") }));
+      const run = () => spawnSync("node", [join(process.cwd(), "scripts/consumer-check.mjs"), dir], { encoding: "utf8", env: { ...process.env, KUI_SHARED_STRINGS: pack } });
       const r = run();
       expect(r.status).toBe(1);
       expect(r.stderr).toContain('"deploy.later"');
