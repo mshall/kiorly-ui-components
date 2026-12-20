@@ -5,6 +5,7 @@
     "./brand",
     "./cards",
     "./cards.css",
+    "./charts",
     "./core",
     "./dashboard",
     "./deploy",
@@ -141,6 +142,12 @@
       "sizeAt",
       "visible"
     ],
+    "./charts": [
+      "BarChart",
+      "Donut",
+      "LineChart",
+      "Sparkline"
+    ],
     "./brand": [
       "ICON_BELOW",
       "KiorlyLogo",
@@ -193,6 +200,14 @@
     "kui-button",
     "kui-button__icon",
     "kui-button__spinner",
+    "kui-chart",
+    "kui-chart--spark",
+    "kui-chart__empty",
+    "kui-chart__grid",
+    "kui-chart__legend",
+    "kui-chart__svg",
+    "kui-chart__table",
+    "kui-chart__tick",
     "kui-deploy",
     "kui-deploy__actions",
     "kui-deploy__card",

@@ -1,6 +1,6 @@
 # Wave 3 design: charts wrapper and React Native
 
-## A. Charts
+## A. Charts (built in 0.4.0: BarChart, LineChart, Sparkline, Donut; Pharmacy and Lab `charts.tsx` migration pending the hold)
 Audit rows 17: `charts.tsx` in Pharmacy and Lab (two variants), bars and dial in the card kit, inline SVG in 8 apps (about 50 redundant lines each place).
 - Entry `/charts`: `Sparkline`, `BarChart`, `LineChart`, `Donut`, built on the existing card-kit `Bars` and `Dial` maths, SVG only, no chart library dependency.
 - Contract: data in, accessible output out. Every chart renders an `<svg role="img">` with a title and a visually-hidden table of the same data (WCAG 1.1.1, 1.4.1); colour is never the only encoding (patterns or direct labels); series colours come only from `--kx-chart-*` tokens (to add, contrast-checked in `check-contrast`).

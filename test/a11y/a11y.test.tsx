@@ -3,6 +3,7 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { Button, Dialog, EmptyState, ErrorState, LoadingState, PhoneField, SelectField, FileField, DateTimeField, Toaster, Skeleton, StatusPill, TextField } from "../../src/react";
 import { createToastStore } from "../../src/toast/store";
+import { BarChart, Donut, LineChart, Sparkline } from "../../src/charts/Charts";
 import { AppShell, SignInShell, SlotPicker } from "../../src/patterns";
 
 /** Run axe over every component in LTR+light, RTL+dark and RTL+light. Colour contrast is checked separately on the tokens (scripts/check-contrast.mjs). */
@@ -30,6 +31,10 @@ const Gallery = () => (
     <FileField label="Report" description="PDF only" accept=".pdf" />
     <DateTimeField kind="datetime-local" />
     <Toaster store={(() => { const st = createToastStore(); st.show({ message: "Saved", tone: "success" }); return st; })()} />
+    <BarChart title="Visits" categories={["a", "b"]} series={[{ id: "s", label: "Visits", values: [1, 2] }]} />
+    <LineChart title="Trend" categories={["a", "b"]} series={[{ id: "s", label: "Trend", values: [1, 2] }]} showTable />
+    <Donut title="Mix" slices={[{ id: "a", label: "Cash", value: 1 }]} />
+    <Sparkline title="Spark" values={[1, 3, 2]} />
     <SelectField label="City" placeholder="Choose" options={[{ value: "c", label: "Cairo" }]} />
     <SlotPicker label="Pick a time" groups={[{ id: "d", label: "Mon", slots: [{ id: "a", label: "09:00" }, { id: "b", label: "09:30", disabled: true }] }]} />
     <SignInShell labels={{ passport: "Passport", or: "or", passwordHeading: "Password sign-in", email: "E-mail", password: "Password", submit: "Sign in", submitting: "Signing in", unavailable: "n/a", show: "Show", hide: "Hide", loading: "Loading" }} passport={{ available: true, onStart: () => {} }} local={{ enabled: true, onSubmit: async () => {} }} />

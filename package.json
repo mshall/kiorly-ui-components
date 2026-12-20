@@ -1,6 +1,6 @@
 {
   "name": "@kiorly/ui-components",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Kiorly shared UI: design tokens, headless primitives and styled React components with RTL, dark and light themes and accessibility built in. No built-in copy, no network, no secrets.",
   "license": "UNLICENSED",
   "private": false,
@@ -113,6 +113,16 @@
       "require": {
         "types": "./dist/dashboard.d.cts",
         "default": "./dist/dashboard.cjs"
+      }
+    },
+    "./charts": {
+      "import": {
+        "types": "./dist/charts.d.ts",
+        "default": "./dist/charts.js"
+      },
+      "require": {
+        "types": "./dist/charts.d.cts",
+        "default": "./dist/charts.cjs"
       }
     },
     "./brand": {

@@ -230,4 +230,17 @@
   .kui-file__item { display: flex; align-items: center; justify-content: space-between; gap: var(--kx-space-3); font-size: var(--kx-text-sm); }
   .kui-file__name { min-inline-size: 0; overflow-wrap: anywhere; direction: ltr; unicode-bidi: plaintext; }
   .kui-file__remove { min-block-size: 2.75rem; padding-inline: var(--kx-space-3); background: transparent; border: 0; color: var(--kx-danger); cursor: pointer; text-decoration: underline; font: inherit; }
+
+  /* ------------------------------------------------------------------ Charts */
+  :root { --kui-chart-1: var(--kx-primary-brand); --kui-chart-2: var(--kx-info); --kui-chart-3: var(--kx-success); --kui-chart-4: var(--kx-warning); --kui-chart-5: var(--kx-danger); --kui-chart-6: var(--kx-text-muted); }
+  .kui-chart { margin: 0; display: flex; flex-direction: column; gap: var(--kx-space-2); color: var(--kx-text); }
+  .kui-chart__svg { inline-size: 100%; block-size: auto; max-inline-size: 28rem; }
+  .kui-chart__grid { stroke: var(--kx-border); stroke-width: 1; }
+  .kui-chart__tick { fill: var(--kx-text-muted); font-size: 10px; }
+  .kui-chart--spark { display: inline-flex; vertical-align: middle; }
+  .kui-chart__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--kx-space-1) var(--kx-space-4); font-size: var(--kx-text-xs); line-height: var(--kx-leading-xs); }
+  .kui-chart__legend li { display: inline-flex; align-items: center; gap: var(--kx-space-1); }
+  .kui-chart__table { border-collapse: collapse; font-size: var(--kx-text-xs); }
+  .kui-chart__table th, .kui-chart__table td { padding: var(--kx-space-1) var(--kx-space-2); border-block-end: 1px solid var(--kx-border); text-align: start; }
+  .kui-chart__empty { margin: 0; color: var(--kx-text-muted); font-size: var(--kx-text-sm); }
 }
