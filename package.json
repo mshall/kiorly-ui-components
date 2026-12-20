@@ -1,0 +1,146 @@
+{
+  "name": "@kiorly/ui-components",
+  "version": "0.1.0",
+  "description": "Kiorly shared UI: design tokens, headless primitives and styled React components with RTL, dark and light themes and accessibility built in. No built-in copy, no network, no secrets.",
+  "license": "UNLICENSED",
+  "private": false,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mshall/kiorly-ui-components.git"
+  },
+  "files": [
+    "dist",
+    "api/surface.json",
+    "scripts/consumer-check.mjs",
+    "scripts/known-copies.json",
+    "CHANGELOG.md",
+    "README.md",
+    "docs"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./core": {
+      "import": {
+        "types": "./dist/core.d.ts",
+        "default": "./dist/core.js"
+      },
+      "require": {
+        "types": "./dist/core.d.cts",
+        "default": "./dist/core.cjs"
+      }
+    },
+    "./i18n": {
+      "import": {
+        "types": "./dist/i18n.d.ts",
+        "default": "./dist/i18n.js"
+      },
+      "require": {
+        "types": "./dist/i18n.d.cts",
+        "default": "./dist/i18n.cjs"
+      }
+    },
+    "./headless": {
+      "import": {
+        "types": "./dist/headless.d.ts",
+        "default": "./dist/headless.js"
+      },
+      "require": {
+        "types": "./dist/headless.d.cts",
+        "default": "./dist/headless.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./extensions": {
+      "import": {
+        "types": "./dist/extensions.d.ts",
+        "default": "./dist/extensions.js"
+      },
+      "require": {
+        "types": "./dist/extensions.d.cts",
+        "default": "./dist/extensions.cjs"
+      }
+    },
+    "./tokens": {
+      "import": {
+        "types": "./dist/tokens.d.ts",
+        "default": "./dist/tokens.js"
+      },
+      "require": {
+        "types": "./dist/tokens.d.cts",
+        "default": "./dist/tokens.cjs"
+      }
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./styles.css": "./dist/styles.css",
+    "./tailwind-preset": "./dist/tailwind-preset.cjs",
+    "./shadcn-bridge.css": "./dist/shadcn-bridge.css",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": ">=18.3.0",
+    "react-dom": ">=18.3.0"
+  },
+  "peerDependenciesMeta": {
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build:tokens": "node scripts/build-tokens.cjs",
+    "build": "npm run build:tokens && tsup && node scripts/copy-assets.mjs",
+    "prepare": "node scripts/prepare.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "a11y": "vitest run test/a11y && node scripts/check-contrast.mjs",
+    "api:check": "node scripts/api-surface.mjs --check",
+    "api:update": "node scripts/api-surface.mjs --write",
+    "naming": "node scripts/naming-gate.mjs",
+    "tokens:check": "npm run build:tokens && git diff --exit-code -- src/generated",
+    "verify": "npm run tokens:check && npm run typecheck && npm run test && npm run build && npm run a11y && npm run api:check && npm run naming && npm run pack:smoke",
+    "pack:smoke": "node scripts/pack-smoke.mjs",
+    "consumer-check": "node scripts/consumer-check.mjs"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "bin": {
+    "kiorly-ui-consumer-check": "scripts/consumer-check.mjs"
+  }
+}

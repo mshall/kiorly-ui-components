@@ -1,0 +1,117 @@
+/*
+ * @kiorly/ui-components component styles. Plain CSS, no Tailwind or runtime dependency.
+ *
+ * - Everything lives in `@layer kiorly-ui`. Unlayered product CSS always wins, so a product overrides with an ordinary selector and never needs `!important`.
+ * - Only tokens (`--kx-*`) and logical properties (inline/block, start/end): the same CSS is correct in LTR and RTL, light and dark.
+ * - Override points: every component reads `--kui-<component>-<part>` custom properties first (documented in docs/EXTENDING.md), then the token.
+ * - Import order: tokens.css first, then this file. Do not edit; extend (docs/EXTENDING.md).
+ */
+@layer kiorly-ui {
+  .kui-sr-only { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+  .kui-spinner {
+    display: inline-block; inline-size: 1em; block-size: 1em; border-radius: 50%;
+    border: 2px solid currentColor; border-inline-end-color: transparent;
+    animation: kui-spin 0.8s linear infinite;
+  }
+  @keyframes kui-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .kui-spinner { animation-duration: 2.4s; } }
+
+  /* ------------------------------------------------------------------ Button */
+  .kui-button {
+    --_bg: var(--kui-button-bg, var(--kx-primary));
+    --_fg: var(--kui-button-fg, var(--kx-on-primary));
+    --_bd: var(--kui-button-border, transparent);
+    --_hover: var(--kui-button-bg-hover, color-mix(in srgb, var(--kx-primary) 86%, #000));
+    box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--kx-space-2);
+    min-block-size: var(--kui-button-min-height, var(--kx-touch-min));
+    padding-inline: var(--kui-button-padding-inline, var(--kx-space-5)); padding-block: var(--kx-space-2);
+    border: 1px solid var(--_bd); border-radius: var(--kui-button-radius, var(--kx-radius-md));
+    background: var(--_bg); color: var(--_fg);
+    font: inherit; font-size: var(--kx-text-sm); line-height: var(--kx-leading-sm); font-weight: 600;
+    text-decoration: none; white-space: nowrap; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--kx-dur-fast) var(--kx-ease-standard), border-color var(--kx-dur-fast) var(--kx-ease-standard), color var(--kx-dur-fast) var(--kx-ease-standard);
+  }
+  .kui-button:hover:not([aria-disabled="true"]):not(:disabled) { background: var(--_hover); }
+  .kui-button:focus-visible { outline: var(--kx-focus-width) solid var(--kx-focus); outline-offset: var(--kx-focus-offset); }
+  .kui-button:disabled, .kui-button[aria-disabled="true"] { cursor: not-allowed; opacity: 0.55; }
+  .kui-button[data-loading] { cursor: progress; }
+  .kui-button[data-full-width] { display: flex; inline-size: 100%; }
+  .kui-button__icon, .kui-button__spinner { display: inline-flex; align-items: center; }
+  .kui-button__icon > svg, .kui-button__spinner > svg { inline-size: 1.125em; block-size: 1.125em; flex-shrink: 0; }
+  /* directional icons flip in RTL when the product marks them */
+  [dir="rtl"] .kui-button [data-flip-rtl], .kui-button[dir="rtl"] [data-flip-rtl] { transform: scaleX(-1); }
+
+  .kui-button[data-variant="secondary"] { --_bg: var(--kx-secondary); --_fg: var(--kx-on-secondary); --_hover: var(--kx-secondary); }
+  .kui-button[data-variant="secondary"]:hover:not([aria-disabled="true"]):not(:disabled) { filter: brightness(0.94); }
+  .kui-button[data-variant="outline"] { --_bg: transparent; --_fg: var(--kx-text); --_bd: var(--kx-border-strong); --_hover: var(--kx-bg-subtle); }
+  .kui-button[data-variant="ghost"] { --_bg: transparent; --_fg: var(--kx-text); --_hover: var(--kx-bg-subtle); }
+  .kui-button[data-variant="danger"] { --_bg: var(--kx-danger); --_fg: var(--kx-text-inverse); --_hover: var(--kx-danger); }
+  .kui-button[data-variant="danger"]:hover:not([aria-disabled="true"]):not(:disabled) { filter: brightness(0.92); }
+  .kui-button[data-variant="link"] { --_bg: transparent; --_fg: var(--kx-link, var(--kx-primary)); --_hover: transparent; min-block-size: 0; padding-inline: 0; text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .kui-button[data-size="sm"] { --kui-button-min-height: var(--kx-touch-min); padding-inline: var(--kx-space-4); font-size: var(--kx-text-xs); line-height: var(--kx-leading-xs); }
+  .kui-button[data-size="lg"] { min-block-size: calc(var(--kx-touch-min) + var(--kx-space-1)); padding-inline: var(--kx-space-8); font-size: var(--kx-text-base); line-height: var(--kx-leading-base); }
+  .kui-button[data-size="icon"] { inline-size: var(--kx-touch-min); padding: 0; }
+
+  /* ------------------------------------------------------------------ StatusPill */
+  .kui-pill {
+    --_bg: var(--kui-pill-bg, var(--kx-bg-subtle)); --_fg: var(--kui-pill-fg, var(--kx-text)); --_dot: var(--kui-pill-dot, var(--kx-text-muted));
+    display: inline-flex; align-items: center; gap: var(--kx-space-1_5); inline-size: fit-content; max-inline-size: 100%;
+    padding: var(--kx-space-0_5) var(--kx-space-2); border-radius: var(--kx-radius-full);
+    background: var(--_bg); color: var(--_fg); border: 1px solid color-mix(in srgb, var(--_fg) 22%, transparent);
+    font-size: var(--kx-text-xs); line-height: var(--kx-leading-xs); font-weight: 600; white-space: nowrap;
+  }
+  .kui-pill__dot { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--_dot); flex-shrink: 0; }
+  .kui-pill__label { overflow: hidden; text-overflow: ellipsis; }
+  .kui-pill[data-tone="info"] { --_bg: var(--kx-info-soft); --_fg: var(--kx-info); --_dot: var(--kx-info); }
+  .kui-pill[data-tone="success"] { --_bg: var(--kx-success-soft); --_fg: var(--kx-success); --_dot: var(--kx-success); }
+  .kui-pill[data-tone="warning"] { --_bg: var(--kx-warning-soft); --_fg: var(--kx-warning); --_dot: var(--kx-warning); }
+  .kui-pill[data-tone="danger"] { --_bg: var(--kx-danger-soft); --_fg: var(--kx-danger); --_dot: var(--kx-danger); }
+  /* Product accents identify the product only, never severity or status (brand rule). The label stays in the text colour: accent text on the soft ground is below AA for several products. */
+  .kui-pill[data-tone="product"] { --_bg: var(--kiorly-product-accent-soft); --_fg: var(--kx-text); --_dot: var(--kiorly-product-accent); border-color: var(--kiorly-product-accent); }
+
+  /* ------------------------------------------------------------------ States */
+  .kui-state {
+    box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: var(--kx-space-3); text-align: center;
+    padding: var(--kui-state-padding, var(--kx-space-12) var(--kx-space-6));
+    background: var(--kx-surface); color: var(--kx-text); border: 1px dashed var(--kx-border-strong); border-radius: var(--kx-radius-lg);
+  }
+  .kui-state[data-kind="error"] { border-style: solid; border-color: var(--kx-danger); background: var(--kx-danger-soft); }
+  .kui-state__icon { display: flex; align-items: center; justify-content: center; color: var(--kx-primary); }
+  .kui-state__icon > svg { inline-size: 2.5rem; block-size: 2.5rem; }
+  .kui-state__title { margin: 0; font-size: var(--kx-text-lg); line-height: var(--kx-leading-lg); font-weight: 600; }
+  .kui-state__description { margin: 0; max-inline-size: 28rem; color: var(--kx-text-muted); font-size: var(--kx-text-sm); line-height: var(--kx-leading-sm); }
+  .kui-state[data-kind="error"] .kui-state__description { color: var(--kx-text); }
+  .kui-state__detail { margin: 0; font-family: var(--kx-font-mono); font-size: var(--kx-text-xs); color: var(--kx-text-muted); user-select: all; direction: ltr; unicode-bidi: plaintext; }
+  .kui-state__action { display: flex; flex-wrap: wrap; gap: var(--kx-space-2); justify-content: center; }
+
+  .kui-loading { display: flex; align-items: center; justify-content: center; gap: var(--kx-space-3); padding: var(--kx-space-8); color: var(--kx-text-muted); font-size: var(--kx-text-sm); }
+  .kui-loading[data-inline] { display: inline-flex; padding: 0; }
+  .kui-loading__indicator { display: inline-flex; color: var(--kx-primary); font-size: 1.25rem; }
+
+  .kui-skeleton { display: block; min-block-size: 1em; border-radius: var(--kx-radius-sm); background: linear-gradient(90deg, var(--kx-bg-subtle) 25%, var(--kx-surface-raised) 50%, var(--kx-bg-subtle) 75%); background-size: 200% 100%; animation: kx-shimmer 1.6s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { .kui-skeleton { animation: none; } }
+
+  /* ------------------------------------------------------------------ Field */
+  .kui-field { display: flex; flex-direction: column; gap: var(--kx-space-1_5); color: var(--kx-text); }
+  .kui-field__label { font-size: var(--kx-text-sm); line-height: var(--kx-leading-sm); font-weight: 600; }
+  .kui-field__required { margin-inline-start: var(--kx-space-1); color: var(--kx-danger); }
+  .kui-field__control {
+    display: flex; align-items: center; gap: var(--kx-space-2); box-sizing: border-box;
+    min-block-size: var(--kx-touch-min); padding-inline: var(--kx-space-3);
+    background: var(--kx-surface); border: 1px solid var(--kx-input); border-radius: var(--kui-field-radius, var(--kx-radius-md));
+    transition: border-color var(--kx-dur-fast) var(--kx-ease-standard);
+  }
+  .kui-field__control:focus-within { border-color: var(--kx-focus); outline: var(--kx-focus-width) solid var(--kx-focus); outline-offset: 0; }
+  .kui-field[data-invalid] .kui-field__control { border-color: var(--kx-danger); }
+  .kui-field[data-disabled] .kui-field__control { opacity: 0.55; background: var(--kx-bg-subtle); }
+  .kui-field__input { flex: 1; min-inline-size: 0; align-self: stretch; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: var(--kx-text-base); text-align: start; }
+  .kui-field__input::placeholder { color: var(--kx-text-subtle, var(--kx-text-muted)); }
+  /* ltr inside an RTL page: keep the text start-aligned to the user, but the characters run left to right */
+  .kui-field__input[data-dir="ltr"] { direction: ltr; unicode-bidi: plaintext; }
+  [dir="rtl"] .kui-field__input[data-dir="ltr"]:not(:placeholder-shown) { text-align: right; }
+  .kui-field__adornment { display: inline-flex; align-items: center; color: var(--kx-text-muted); }
+  .kui-field__description { margin: 0; font-size: var(--kx-text-xs); line-height: var(--kx-leading-xs); color: var(--kx-text-muted); }
+  .kui-field__error { margin: 0; font-size: var(--kx-text-xs); line-height: var(--kx-leading-xs); color: var(--kx-danger); font-weight: 600; }
+}

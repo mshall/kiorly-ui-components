@@ -1,0 +1,12 @@
+name: setup
+description: Node 24 and a locked install (no registry secrets, no scripts from dependencies)
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      with:
+        node-version: 24
+        cache: npm
+    - shell: bash
+      # --ignore-scripts: our own `prepare` would build; each job builds explicitly when it needs dist/
+      run: npm ci --no-audit --no-fund --ignore-scripts
