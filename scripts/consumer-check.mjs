@@ -45,7 +45,7 @@ if (existsSync(sharedPath)) {
 // The same contrast matrix as the package gate runs on tokens + overrides, so an override that breaks AA fails the product's CI.
 for (const f of files.filter((x) => /(^|\/)kiorly-theme\.json$/.test(x) && !allow.has(x))) {
   let o; try { o = JSON.parse(readFileSync(join(dir, f), "utf8")); } catch { hits.push(`${f}  ->  not valid JSON`); continue; }
-  const tokensPath = [join(here, "dist/tokens.css"), join(here, "src/generated/tokens.css")].find((x) => existsSync(x)) ?? join(here, "dist/tokens.css");
+  const tokensPath = [join(here, "src/generated/tokens.css"), join(here, "dist/tokens.css")].find((x) => existsSync(x)) ?? join(here, "dist/tokens.css");
   if (!existsSync(tokensPath)) { hits.push(`${f}  ->  cannot verify overrides: dist/tokens.css missing from the package`); continue; }
   const { themesFromCss, checkTheme, hexOnly } = await import("./contrast-lib.mjs");
   const themes = themesFromCss(readFileSync(tokensPath, "utf8"));
