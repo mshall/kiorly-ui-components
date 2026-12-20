@@ -22,7 +22,7 @@
     --_bg: var(--kui-button-bg, var(--kx-primary));
     --_fg: var(--kui-button-fg, var(--kx-on-primary));
     --_bd: var(--kui-button-border, transparent);
-    --_hover: var(--kui-button-bg-hover, color-mix(in srgb, var(--kx-primary) 86%, #000));
+    --_hover: var(--kui-button-bg-hover, var(--kx-primary-hover));
     box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--kx-space-2);
     min-block-size: var(--kui-button-min-height, var(--kx-touch-min));
     padding-inline: var(--kui-button-padding-inline, var(--kx-space-5)); padding-block: var(--kx-space-2);
@@ -68,8 +68,8 @@
   .kui-pill[data-tone="success"] { --_bg: var(--kx-success-soft); --_fg: var(--kx-success); --_dot: var(--kx-success); }
   .kui-pill[data-tone="warning"] { --_bg: var(--kx-warning-soft); --_fg: var(--kx-warning); --_dot: var(--kx-warning); }
   .kui-pill[data-tone="danger"] { --_bg: var(--kx-danger-soft); --_fg: var(--kx-danger); --_dot: var(--kx-danger); }
-  /* Product accents identify the product only, never severity or status (brand rule). The label stays in the text colour: accent text on the soft ground is below AA for several products. */
-  .kui-pill[data-tone="product"] { --_bg: var(--kiorly-product-accent-soft); --_fg: var(--kx-text); --_dot: var(--kiorly-product-accent); border-color: var(--kiorly-product-accent); }
+  /* Product accents identify the product only, never severity or status (brand rule). accent-text is derived by the brand generator to read on the soft ground (gated at build). */
+  .kui-pill[data-tone="product"] { --_bg: var(--kiorly-product-accent-soft); --_fg: var(--kiorly-product-accent-text); --_dot: var(--kiorly-product-accent); border-color: var(--kiorly-product-accent); }
 
   /* ------------------------------------------------------------------ States */
   .kui-state {

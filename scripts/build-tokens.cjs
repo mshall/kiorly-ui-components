@@ -31,6 +31,31 @@ function ramp(base, anchor) {
 const ramps = {};
 for (const [k, v] of Object.entries(T.ramps)) ramps[k] = v.explicit || ramp(v.base, v.anchor);
 const L = T.themes.light, D = T.themes.dark;
+// ---- derive and gate the theme colours that carry text (see kiorly-brand/scripts/color.cjs, docs/COLOUR-SYSTEM.md) ----
+const COLOR = require("./color.cjs");
+const themeFailures = [];
+for (const [mode, th] of [["light", L], ["dark", D]]) {
+  // primary-hover is DERIVED from its hand value by the minimum lightness shift that keeps on-primary text at the target contrast.
+  const dir = COLOR.lum(th["on-primary"]) > COLOR.lum(th["primary-hover"]) ? "darken" : "lighten";
+  const d = COLOR.deriveShift(th["primary-hover"], dir, (c) => COLOR.contrast(th["on-primary"], c) >= COLOR.TARGET.text);
+  th["primary-hover"] = d.hex;
+  // text-muted, text-subtle and link must read on EVERY ground they can sit on; focus ring and input border (non-text) at the UI bar.
+  const grounds = ["bg", "bg-subtle", "surface", "surface-raised", "surface-sunken"].map((g) => th[g]);
+  const shiftDir = mode === "light" ? "darken" : "lighten";
+  for (const k of ["text-muted", "text-subtle", "link"]) th[k] = COLOR.deriveShift(th[k], shiftDir, (c) => grounds.every((g) => COLOR.contrast(c, g) >= COLOR.TARGET.text)).hex;
+  for (const k of ["focus", "input"]) th[k] = COLOR.deriveShift(th[k], shiftDir, (c) => grounds.every((g) => COLOR.contrast(c, g) >= COLOR.TARGET.ui)).hex;
+  const need = (what, a, b, min) => { const r = COLOR.contrast(a, b); if (r < min) themeFailures.push(`${mode}: ${what} ${a} on ${b} = ${r.toFixed(2)} (< ${min})`); };
+  const B = COLOR.BAR;
+  for (const g of ["bg", "surface", "bg-subtle"]) { need(`text on ${g}`, th.text, th[g], B.text); need(`text-muted on ${g}`, th["text-muted"], th[g], B.text); need(`link on ${g}`, th.link, th[g], B.text); }
+  need("text-subtle on surface", th["text-subtle"], th.surface, B.text);
+  need("on-primary on primary", th["on-primary"], th.primary, B.text); need("on-primary on primary-hover", th["on-primary"], th["primary-hover"], B.text);
+  need("on-secondary on secondary", th["on-secondary"], th.secondary, B.text);
+  need("primary text on surface", th["primary-brand"], th.surface, B.ui);
+  need("focus ring on bg", th.focus, th.bg, B.ui); need("focus ring on surface", th.focus, th.surface, B.ui);
+  need("input border on surface", th.input, th.surface, B.ui);
+  for (const [k, v] of Object.entries(T.semantic)) { const base = mode === "dark" ? v.textDark : v.base, soft = mode === "dark" ? v.softDark : v.soft; need(`${k} text on its soft ground`, base, soft, B.text); need(`${k} text on surface`, base, th.surface, B.text); }
+}
+if (themeFailures.length) { console.error("COLOUR GATE FAILED (theme tokens):\n" + themeFailures.join("\n")); process.exit(1); }
 const kebab = (s) => s;
 const themeVars = (th, el, sem, elev) => {
   let s = Object.entries(th).map(([k, v]) => `  --kx-${k}: ${v};`).join("\n");
@@ -76,10 +101,10 @@ const kiorlyAliases = kxNames.map((k) => `  --kiorly-${k}: var(--kx-${k});`).joi
 const ctxIds = Object.keys(REG.products);
 const prodCtx = (mode) => ctxIds.map((id) => { const v = REG.products[id]; const t = mode === "dark" ? v.accentText.dark : v.accentText.light, a = mode === "dark" ? v.accent.dark : v.accent.light, so = mode === "dark" ? v.accentSoft.dark : v.accentSoft.light;
   const sel = mode === "dark" ? [`:root[data-theme="dark"] [data-kiorly-product="${id}"]`, `:root[data-theme="dark"][data-kiorly-product="${id}"]`, `.dark [data-kiorly-product="${id}"]`, `.dark[data-kiorly-product="${id}"]`].join(",\n") : `[data-kiorly-product="${id}"]`;
-  return `${sel} { --kiorly-product-accent: ${a}; --kiorly-product-accent-text: ${t}; --kiorly-product-accent-soft: ${so}; --kl-accent: ${a}; }`; }).join("\n");
-const autoDark = ctxIds.map((id) => { const v = REG.products[id]; return `  :root[data-theme="auto"] [data-kiorly-product="${id}"], :root[data-theme="auto"][data-kiorly-product="${id}"] { --kiorly-product-accent: ${v.accent.dark}; --kiorly-product-accent-text: ${v.accentText.dark}; --kiorly-product-accent-soft: ${v.accentSoft.dark}; --kl-accent: ${v.accent.dark}; }`; }).join("\n");
+  return `${sel} { --kiorly-product-accent: ${a}; --kiorly-product-accent-text: ${t}; --kiorly-product-accent-soft: ${so}; --kiorly-product-accent-solid: ${v.accentSolid[mode]}; --kiorly-product-accent-hover: ${v.accentHover[mode]}; --kiorly-product-accent-on: ${v.onAccent[mode]}; --kl-accent: ${a}; }`; }).join("\n");
+const autoDark = ctxIds.map((id) => { const v = REG.products[id]; return `  :root[data-theme="auto"] [data-kiorly-product="${id}"], :root[data-theme="auto"][data-kiorly-product="${id}"] { --kiorly-product-accent: ${v.accent.dark}; --kiorly-product-accent-text: ${v.accentText.dark}; --kiorly-product-accent-soft: ${v.accentSoft.dark}; --kiorly-product-accent-solid: ${v.accentSolid.dark}; --kiorly-product-accent-hover: ${v.accentHover.dark}; --kiorly-product-accent-on: ${v.onAccent.dark}; --kl-accent: ${v.accent.dark}; }`; }).join("\n");
 const kiorlyBlock = `/* Kiorly product accent context: set data-kiorly-product="clinic|pharmacy|laboratory|..." on the workspace root. Presentation only: it never grants access. */
-:root { --kiorly-product-accent: ${REG.products.core.accent.light}; --kiorly-product-accent-text: ${REG.products.core.accentText.light}; --kiorly-product-accent-soft: ${REG.products.core.accentSoft.light}; }
+:root { --kiorly-product-accent: ${REG.products.core.accent.light}; --kiorly-product-accent-text: ${REG.products.core.accentText.light}; --kiorly-product-accent-soft: ${REG.products.core.accentSoft.light}; --kiorly-product-accent-solid: ${REG.products.core.accentSolid.light}; --kiorly-product-accent-hover: ${REG.products.core.accentHover.light}; --kiorly-product-accent-on: ${REG.products.core.onAccent.light}; }
 ${prodCtx("light")}
 ${prodCtx("dark")}
 @media (prefers-color-scheme: dark) {

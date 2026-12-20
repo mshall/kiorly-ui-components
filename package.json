@@ -19,6 +19,7 @@
     "dist",
     "api/surface.json",
     "scripts/consumer-check.mjs",
+    "scripts/contrast-lib.mjs",
     "scripts/known-copies.json",
     "CHANGELOG.md",
     "README.md",

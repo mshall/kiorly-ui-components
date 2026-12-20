@@ -49,3 +49,24 @@ describe("consumer duplicate string gate", () => {
     }
   });
 });
+
+describe("consumer theme override gate", () => {
+  it("fails an override that breaks AA and passes a safe one", () => {
+    const dir = mkdtempSync(join(tmpdir(), "kui-consumer-"));
+    try {
+      execFileSync("git", ["init", "-q"], { cwd: dir });
+      const run = () => spawnSync("node", [join(process.cwd(), "scripts/consumer-check.mjs"), dir], { encoding: "utf8" });
+      writeFileSync(join(dir, "kiorly-theme.json"), JSON.stringify({ light: { "kx-text-muted": "#B0B8C4" } }));
+      execFileSync("git", ["add", "."], { cwd: dir });
+      const r = run();
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain("override breaks contrast");
+      writeFileSync(join(dir, "kiorly-theme.json"), JSON.stringify({ light: { "kx-text-muted": "#4B5563" }, dark: { "kx-text-muted": "#C8D0E4" } }));
+      expect(run().status).toBe(0);
+      writeFileSync(join(dir, "kiorly-theme.json"), JSON.stringify({ light: { "kx-text-muted": "var(--x)" } }));
+      expect(run().status).toBe(1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
