@@ -37,6 +37,18 @@ Rank = places x divergence x (cost of the bug it prevents) / effort. Wave 1 is b
 | 21 | Formatting helpers (`format.ts`), `dashboard-engine.ts` | `format.ts` in 8 places with 9 variants; engine in 5 (identical) | 13 | 9 | high for `format.ts` | `/i18n` formatters after a decision on the currency and date policy; engine with the card kit | 2-3 |
 | - | API clients, `errors.ts`, `passport.ts`, `oidc.ts`, `hooks.ts` data hooks | 4-6 places each, 4-6 variants | - | - | n/a | Not UI. Belongs to the backend components / SDK lane, flagged to the coordinator | out of scope |
 
+## Reconciliation with the automated duplicate baseline (20 Dec 2026)
+
+An independent line-level scan (10-line window clones, same-name exports, CSS custom properties) over 8 repositories measured 151 UI duplicate families and 18,149 redundant lines (backend 256 families, CI 6, schema 1 are other lanes). It agrees with the ranking above and adds three things; counts only, file detail stays private.
+
+| Finding | Effect on the plan |
+|---|---|
+| Token CSS is held in 6 repositories and 8 files (not 5 apps): the Account assets, the Account identity-provider dev app and the Clinic docs app carry copies too. 589 distinct token names exist across the copies and 261 names have divergent values somewhere. | Migration adds the Account dev app and the Clinic docs app to the tokens step. Before deleting any copy, `consumer-check` (exact bytes) plus a value diff against the package tokens must show the divergence is stale, not a deliberate product override. |
+| The generated logo model and geometry files (`generated`, `model`) are duplicated in 7 repositories, 11 files each (about 1,700 redundant lines): bigger than the web logo component alone. | Logo moves up: first item of wave 2 after the card kit, as `/brand` (geometry model, web and native renderers, product accent). |
+| Card-kit CSS is in 6 repositories (about 1,860 lines), paper CSS 6 (580), `Cards` 5 (560), dashboard engine 4 (600), shell kit 5 (280), unified sign-in 4 repositories including the Account login package (360), deploy-version logic and its tests 3 (about 900). | Confirms wave 2 order by redundant lines: card kit (CSS, paper, `Cards`, dashboard engine, shell kit), logo, unified sign-in, deploy-version, then dialogs and pickers. |
+
+Updated wave 2 order (largest measured redundancy first): 1 card kit, 2 logo and brand model, 3 sign-in shell, 4 app shell and deploy-version banner, 5 Dialog / Sheet / Select, 6 slot picker, 7 `/static` bundle. The tokens, bridge, Tailwind preset (5 repositories, 666 lines) and digits are already in 0.1.0.
+
 ## What wave 1 covers
 
 Rows 1, 2, 3, 5, 6 and the Button of row 4: the tokens (5 identical copies), the state panels (5 divergent copies and about 330 usages), status pills (about 100 hand-mapped files), the phone field with the digit rule (6 identical copies) and the field wiring (every form), plus the Button every app has.
