@@ -113,6 +113,9 @@ function MyFancyField({ label, error, ...input }) {
 ```
 `useField` is the single place `aria-describedby`, `aria-invalid`, `aria-required` and ids are decided. `useControllableState` gives the controlled/uncontrolled contract every input needs.
 
+## 1b. Colour overrides that stay accessible
+Layout and look overrides use the `--kui-*` points above. To change a brand-wide colour token (text-muted, link, focus, primary hover, ...), commit a `kiorly-theme.json` override map (hex values only); `consumer-check.mjs` verifies it against the full contrast matrix. Product accents are not overridden here: they come from the brand registry, derived and gated (docs/COLOUR-SYSTEM.md).
+
 ## 6b. Overlays, pickers and patterns (0.2.0)
 
 - `Dialog` / `Sheet` use the native `<dialog>` element: the platform gives the focus trap, inert background, Escape and focus return. You own the state (`open`, `onOpenChange`); `dismissible={false}` for a step that must be finished; slots `footer`, `closeLabel`; `side="start" | "end" | "bottom"` for sheets (logical edges).

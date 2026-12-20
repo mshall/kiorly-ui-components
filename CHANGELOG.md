@@ -2,6 +2,15 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## 0.5.0 (unreleased)
+### Changed
+- Tokens regenerated from the derived, gated colour registry (brand workspace PR 421): accent text, soft, solid, hover and label colours are computed per product and mode; `text-muted`, `text-subtle`, `link` get a minimal lightness shift where they were under AA on a subtle ground; dark `primary-hover` is slightly deeper (white label now above 4.6). Brand mark colours are unchanged.
+- Removed the `color-mix` hover and the text-colour product pill workarounds: the button hover is `--kx-primary-hover`, the product pill uses `--kiorly-product-accent-text` on the soft ground.
+### Added
+- New CSS variables `--kiorly-product-accent-solid`, `-hover`, `-on`.
+- `consumer-check.mjs` verifies a tracked `kiorly-theme.json` override map against the contrast matrix (`scripts/contrast-lib.mjs`, shipped).
+- docs/COLOUR-SYSTEM.md.
+
 ## 0.4.0 (unreleased)
 ### Added
 - `/charts`: `BarChart`, `LineChart`, `Sparkline`, `Donut`. SVG only, no dependency; each has an accessible name, a data table (visually hidden unless `showTable`), per-series markers plus a legend (never colour alone), RTL-reversed axes, Western digits. Series colours `--kui-chart-1..6` map to existing tokens; their 3:1 contrast against the surface is part of `check-contrast` (light and dark). String key `chart.noData`.
