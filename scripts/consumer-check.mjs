@@ -1,7 +1,7 @@
 // "No duplicate of any file in a consumer" gate. Run it from a PRODUCT repo's CI (or locally) after the product adopts this package:
 //   node node_modules/@kiorly/ui-components/scripts/consumer-check.mjs [dir]      (default: current directory)
 // It fails when a git-tracked file in the consumer is byte-identical to a known copy of a file that now lives in this package (scripts/known-copies.json,
-// sha256 only) or to any file this package ships in dist/*.css, or when a locale file (en.json, ar.json) re-declares a shared string key with identical text. Add `--allow <path>` for a file a product keeps temporarily (listed in its migration PR).
+// sha256 only) or to any file this package ships in dist/*.css, or when a locale file (en.json, ar.json) re-declares a shared string key with identical text, or when a tracked kiorly-theme.json override map breaks the contrast matrix. Add `--allow <path>` for a file a product keeps temporarily (listed in its migration PR).
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
@@ -38,6 +38,26 @@ if (existsSync(sharedPath)) {
     let j; try { j = flat(JSON.parse(readFileSync(join(dir, f), "utf8"))); } catch { continue; }
     const dup = Object.keys(shared[m[1]]).filter((k) => j[k] !== undefined && j[k] === shared[m[1]][k]);
     for (const k of dup) hits.push(`${f}  ->  re-declares shared string "${k}" identically; delete it (the package default applies) or override with a different wording`);
+  }
+}
+
+// Theme override map: a product may customise colours in a tracked `kiorly-theme.json` ({ "light": { "kx-text-muted": "#RRGGBB" }, "dark": { ... } }).
+// The same contrast matrix as the package gate runs on tokens + overrides, so an override that breaks AA fails the product's CI.
+for (const f of files.filter((x) => /(^|\/)kiorly-theme\.json$/.test(x) && !allow.has(x))) {
+  let o; try { o = JSON.parse(readFileSync(join(dir, f), "utf8")); } catch { hits.push(`${f}  ->  not valid JSON`); continue; }
+  const tokensPath = [join(here, "src/generated/tokens.css"), join(here, "dist/tokens.css")].find((x) => existsSync(x)) ?? join(here, "dist/tokens.css");
+  if (!existsSync(tokensPath)) { hits.push(`${f}  ->  cannot verify overrides: dist/tokens.css missing from the package`); continue; }
+  const { themesFromCss, checkTheme, hexOnly } = await import("./contrast-lib.mjs");
+  const themes = themesFromCss(readFileSync(tokensPath, "utf8"));
+  for (const mode of ["light", "dark"]) {
+    const vars = { ...themes[mode] };
+    for (const [k, v] of Object.entries(o[mode] ?? {})) {
+      const name = k.replace(/^--/, "");
+      if (!(name in vars)) { hits.push(`${f}  ->  ${mode}: unknown token ${k}`); continue; }
+      if (!hexOnly(String(v))) { hits.push(`${f}  ->  ${mode}: ${k} must be #RRGGBB so it can be verified`); continue; }
+      vars[name] = v;
+    }
+    for (const m of checkTheme(mode, vars)) hits.push(`${f}  ->  override breaks contrast: ${m}`);
   }
 }
 if (hits.length) { console.error(hits.join("\n")); console.error(`consumer-check: ${hits.length} duplicated file(s)`); process.exit(1); }

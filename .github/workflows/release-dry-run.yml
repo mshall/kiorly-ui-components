@@ -19,7 +19,7 @@ jobs:
           sha256sum kiorly-ui-components-*.tgz | tee SHA256SUMS.txt
           wc -l tarball-files.txt
           # nothing outside the allowed folders may ship
-          ! grep -vE '^(dist/|docs/|api/surface\.json$|scripts/(consumer-check\.mjs|known-copies\.json)$|CHANGELOG\.md$|README\.md$|package\.json$)' tarball-files.txt
+          ! grep -vE '^(dist/|docs/|api/surface\.json$|scripts/(consumer-check\.mjs|contrast-lib\.mjs|known-copies\.json)$|CHANGELOG\.md$|README\.md$|package\.json$)' tarball-files.txt
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: release-dry-run
