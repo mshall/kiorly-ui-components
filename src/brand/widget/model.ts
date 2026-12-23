@@ -47,7 +47,8 @@ export function buildLogo(o: { product?: string; theme: "light" | "dark"; varian
   const product = resolveProduct(o.product); const variant = o.variant ?? "full";
   const h = typeof o.size === "number" ? o.size : SIZE_HEIGHT[o.size ?? "md"];
   const which: "logo" | "icon" = variant === "full" && h >= ICON_BELOW ? "logo" : variant === "monochrome" && h >= ICON_BELOW ? "logo" : "icon";
-  const [, , w, vh] = (SHAPES[which].viewBox).split(" ").map(Number);
+  const vb = SHAPES[which].viewBox.split(" ").map(Number);
+  const w = vb[2] ?? 0, vh = vb[3] ?? 1;
   return { viewBox: SHAPES[which].viewBox, width: (h * w) / vh, height: h, which, badge: variant === "badge", mono: variant === "monochrome", pieces: pieces(which), colors: colorsFor(product, o.theme), label: labelFor(product, o.lang) };
 }
 export const colorOf = (m: LogoModel, role: Piece["role"]) => (m.mono ? "currentColor" : m.colors[role]);
