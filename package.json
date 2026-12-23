@@ -184,7 +184,17 @@
     "./paper.css": "./dist/paper.css",
     "./shell.css": "./dist/shell.css",
     "./static/*": "./dist/static/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./brand/preact": {
+      "import": {
+        "types": "./dist/brand-preact.d.ts",
+        "default": "./dist/brand-preact.js"
+      },
+      "require": {
+        "types": "./dist/brand-preact.d.cts",
+        "default": "./dist/brand-preact.cjs"
+      }
+    }
   },
   "peerDependencies": {
     "react": ">=18.3.0",
