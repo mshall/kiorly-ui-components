@@ -12,7 +12,23 @@ permissions:
 # Free GitHub Actions only: public repository, standard runners, no paid features, no secrets used.
 # Every job below is a separate gate; `ci-required` is the ONE check to require on main.
 jobs:
+  # Docs-only detection (shared Kiorly action, pinned). Unknown or failed detection gives code=true and runs everything.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.c.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 1 }
+      - id: c
+        uses: mshall/kiorly-workspace/.github/actions/changes@88d1e5c71857eff6a2c2fd537da72728a1a9774f
+        with:
+          docs-regex: '^(README|CONTRIBUTING|CHANGELOG)\.md$|^docs/.*\.md$'
+
   tokens:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     name: tokens are generated from source
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -22,6 +38,8 @@ jobs:
       - run: npm run tokens:check
 
   typecheck:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,6 +48,8 @@ jobs:
       - run: npm run typecheck
 
   unit:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -38,6 +58,8 @@ jobs:
       - run: npm run test:unit
 
   a11y:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     name: a11y (axe in LTR, RTL, light, dark + token contrast)
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -46,24 +68,48 @@ jobs:
       - uses: ./.github/actions/setup
       - run: npm run a11y
 
-  public-api:
-    name: public API surface
+  # Built once; public-api and pack-smoke download this artifact instead of building again.
+  build:
+    name: build (shared dist)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup
       - run: npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  public-api:
+    name: public API surface
+    needs: [changes, build]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: dist, path: dist }
       - run: npm run api:check
 
   pack-smoke:
     name: consumer smoke (packed tarball, ESM + CJS + SSR)
+    needs: [changes, build]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup
-      - run: npm run build
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: dist, path: dist }
       - run: npm run pack:smoke
 
   naming:
@@ -92,7 +138,7 @@ jobs:
   ci-required:
     name: ci-required
     if: always()
-    needs: [tokens, typecheck, unit, a11y, public-api, pack-smoke, naming, secrets]
+    needs: [changes, tokens, typecheck, unit, a11y, build, public-api, pack-smoke, naming, secrets]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
