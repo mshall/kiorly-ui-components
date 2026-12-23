@@ -2,7 +2,7 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
-## 0.5.0 (unreleased)
+## 0.5.0 (2026-12-23)
 ### Changed
 - Tokens regenerated from the derived, gated colour registry (brand workspace PR 421): accent text, soft, solid, hover and label colours are computed per product and mode; `text-muted`, `text-subtle`, `link` get a minimal lightness shift where they were under AA on a subtle ground; dark `primary-hover` is slightly deeper (white label now above 4.6). Brand mark colours are unchanged.
 - Removed the `color-mix` hover and the text-colour product pill workarounds: the button hover is `--kx-primary-hover`, the product pill uses `--kiorly-product-accent-text` on the soft ground.
