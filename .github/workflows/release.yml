@@ -6,6 +6,8 @@ on:
     tags: ["v*.*.*"]
 permissions:
   contents: write
+  id-token: write       # build-provenance attestation (D-F)
+  attestations: write
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -18,9 +20,16 @@ jobs:
       - run: npm run verify
       - name: Pack
         run: npm pack --ignore-scripts
+      - name: SBOM (CycloneDX, npm sbom, no extra dependency)
+        run: npm sbom --sbom-format cyclonedx --sbom-type library > "kiorly-ui-components-$(node -p "require('./package.json').version").cdx.json"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            kiorly-ui-components-*.tgz
+            kiorly-ui-components-*.cdx.json
       - name: Release with tarball and checksum
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum kiorly-ui-components-*.tgz > SHA256SUMS.txt
-          gh release create "${GITHUB_REF_NAME}" kiorly-ui-components-*.tgz SHA256SUMS.txt --title "${GITHUB_REF_NAME}" --notes-file CHANGELOG.md --verify-tag
+          gh release create "${GITHUB_REF_NAME}" kiorly-ui-components-*.tgz kiorly-ui-components-*.cdx.json SHA256SUMS.txt --title "${GITHUB_REF_NAME}" --notes-file CHANGELOG.md --verify-tag
