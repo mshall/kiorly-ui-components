@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: visual-update-baselines-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   update:
     if: github.ref != 'refs/heads/main'
