@@ -1,3 +1,4 @@
+/** @jsxImportSource preact */
 // <KiorlyLogo /> for Preact (embeddable booking widget). Light or dark only; same model and geometry as the React component.
 import type { JSX } from "preact";
 import { buildLogo, colorOf, resolveProduct, wordmarkStroke, type KiorlyBrandProduct, type KiorlyLogoSize, type KiorlyLogoVariant, type Piece } from "./model";
