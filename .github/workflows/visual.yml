@@ -5,6 +5,9 @@ on:
     paths: ["src/**", "gallery/**", "visual/**", "tokens/**", "playwright.config.ts", ".github/workflows/visual.yml"]
 permissions:
   contents: read
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   visual:
     runs-on: ubuntu-latest
