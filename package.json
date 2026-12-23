@@ -184,7 +184,17 @@
     "./paper.css": "./dist/paper.css",
     "./shell.css": "./dist/shell.css",
     "./static/*": "./dist/static/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./brand/preact": {
+      "import": {
+        "types": "./dist/brand-preact.d.ts",
+        "default": "./dist/brand-preact.js"
+      },
+      "require": {
+        "types": "./dist/brand-preact.d.cts",
+        "default": "./dist/brand-preact.cjs"
+      }
+    }
   },
   "peerDependencies": {
     "react": ">=18.3.0",
@@ -227,7 +237,8 @@
     "react-dom": "^19.3.1",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "preact": "^10.0.0"
   },
   "bin": {
     "kiorly-ui-consumer-check": "scripts/consumer-check.mjs"

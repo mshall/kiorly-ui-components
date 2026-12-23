@@ -3,6 +3,7 @@
   "exportsMap": [
     ".",
     "./brand",
+    "./brand/preact",
     "./cards",
     "./cards.css",
     "./charts",
@@ -194,6 +195,15 @@
       "productAccent",
       "shadow",
       "theme"
+    ],
+    "./brand/preact": [
+      "ICON_BELOW",
+      "KiorlyLogo",
+      "SIZE_HEIGHT",
+      "buildLogo",
+      "colorsFor",
+      "labelFor",
+      "resolveProduct"
     ]
   },
   "cssClasses": [

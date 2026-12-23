@@ -14,6 +14,7 @@ export default defineConfig({
     shell: "src/entries/shell.ts",
     dashboard: "src/entries/dashboard.ts",
     brand: "src/entries/brand.ts",
+    "brand-preact": "src/entries/brand-preact.ts",
     charts: "src/entries/charts.ts",
     deploy: "src/entries/deploy.ts",
     strings: "src/entries/strings.ts",
@@ -25,5 +26,5 @@ export default defineConfig({
   target: "es2022",
   splitting: true,
   treeshake: true,
-  external: ["react", "react-dom", "react/jsx-runtime"],
+  external: ["react", "react-dom", "react/jsx-runtime", "preact", "preact/jsx-runtime"],
 });
