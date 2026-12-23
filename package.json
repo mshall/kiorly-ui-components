@@ -23,7 +23,8 @@
     "scripts/known-copies.json",
     "CHANGELOG.md",
     "README.md",
-    "docs"
+    "docs",
+    "scripts/prepare.mjs"
   ],
   "exports": {
     ".": {
