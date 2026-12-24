@@ -11,11 +11,12 @@ Goal: catch an unintended pixel change in any shared component before it reaches
 - Cost: free Actions minutes only (one Chromium job, about 2 to 3 minutes). Baseline size is bounded by sectioned screenshots (about 40 images, under 3 MB total); old baselines are replaced, not accumulated.
 
 ## Rules
+- Each section is screenshotted alone (the other sections are hidden first): layout heights are fractional, so a section added above would otherwise shift the rounded screenshot size of those below it by 1 px.
 - Fonts: the gallery uses the system font stack so no binary font enters the public repo (see FONTS.md).
 - A baseline change in a PR must be explained in the PR body (which component, why).
-- Determinism checks: the job runs twice in CI and fails if the two runs differ.
+- Determinism checks: `visual-update-baselines` runs the comparison a second time against the images it just wrote and fails if they differ.
 
-Status: the gallery, Playwright config, `visual` and `visual-update-baselines` workflows are in. Until the first baselines are committed, `visual` reports a notice and passes without comparing (bootstrap); once any PNG exists in `visual/baselines/` a missing or different image fails. The first baselines come from running the manual workflow on a PR branch (it can only be dispatched once its file is on main).
+Status (W259): 84 screenshots (6 sections and the dialog x LTR/RTL x light/dark x phone 375, tablet 768, desktop 1280) with baselines under `visual/baselines/<viewport>/`. The `visual` job installs Chromium from a version-keyed cache, builds the gallery and compares on 4 workers; a missing or different baseline fails the job (the bootstrap skip is gone). The determinism proof (a second run against fresh baselines) lives in `visual-update-baselines`, not in every PR run. The section list is explicit in `visual/gallery.spec.ts`: a new gallery section gets a baseline by being added to that list and running `visual-update-baselines` on its branch.
 
 ## Done when
 Gallery builds, two stable runs agree, the manual update workflow produced one reviewed baseline commit, and the job is listed in `ci-required`.
