@@ -69,7 +69,7 @@ const themeVars = (th, el, sem, elev) => {
 const ty = T.typography;
 const staticVars = [
   ...Object.entries(ramps).flatMap(([n, r]) => Object.entries(r).map(([s, v]) => `  --kx-${n}-${s}: ${v};`)),
-  `  --kx-font: ${ty.stack};`, `  --kx-font-ar: ${ty.stackAr};`, `  --kx-font-mono: ${ty.mono};`,
+  `  --kx-font-latin: ${ty.stack};`, `  --kx-font: var(--kx-font-latin);`, `  --kx-font-ar: ${ty.stackAr};`, `  --kx-font-mono: ${ty.mono};`,
   ...Object.entries(ty.scale).flatMap(([k, v]) => [`  --kx-text-${k}: ${v.size / 16}rem;`, `  --kx-leading-${k}: ${v.line / 16}rem;`, `  --kx-tracking-${k}: ${v.tracking}em;`]),
   ...Object.entries(T.space).map(([k, v]) => `  --kx-space-${k.replace(".", "_")}: ${v / 16}rem;`),
   ...Object.entries(T.radius).map(([k, v]) => `  --kx-radius-${k}: ${v === 9999 ? "9999px" : v + "px"};`),
@@ -168,7 +168,7 @@ const tw = {
     ...Object.fromEntries(Object.keys(T.products).filter((k) => k[0] !== "$").flatMap((k) => [["kx-product-" + k, `var(--kx-product-${k})`], ["kx-product-" + k + "-text", `var(--kx-product-${k}-text)`]])),
     ...Object.fromEntries(Object.keys(T.semantic).flatMap((k) => [["kx-" + k, `var(--kx-${k})`], ["kx-" + k + "-soft", `var(--kx-${k}-soft)`]])),
   },
-  fontFamily: { kx: [ "var(--kx-font)" ], "kx-ar": ["var(--kx-font-ar)"], "kx-mono": ["var(--kx-font-mono)"] },
+  fontFamily: { kx: [ "var(--kx-font)" ], "kx-latin": ["var(--kx-font-latin)"], "kx-ar": ["var(--kx-font-ar)"], "kx-mono": ["var(--kx-font-mono)"] },
   fontSize: Object.fromEntries(Object.entries(ty.scale).map(([k, v]) => ["kx-" + k, [`${v.size / 16}rem`, { lineHeight: `${v.line / 16}rem`, letterSpacing: `${v.tracking}em` }]])),
   borderRadius: Object.fromEntries(Object.entries(T.radius).map(([k, v]) => ["kx-" + k, v === 9999 ? "9999px" : v + "px"])),
   boxShadow: Object.fromEntries(Object.keys(T.elevation.light).filter((k) => k !== "0").map((k) => ["kx-" + k, `var(--kx-shadow-${k})`])),
