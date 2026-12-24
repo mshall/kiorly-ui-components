@@ -7,6 +7,8 @@ export interface GuideViewerLabels {
   /** Accessible name of the search box and its placeholder. */
   search: string;
   draft: string;
+  /** Optional wording for an unreviewed article in the English source text (status such as SOURCE_AUTHORED): it is not a translation, so "Draft translation" would mislead. Falls back to `draft`. */
+  draftSource?: string;
   fallback: string;
   needsFeature: string;
   /** Text of the deep link ("Open this screen"). */
@@ -68,7 +70,7 @@ export function GuideViewer(raw: GuideViewerProps) {
               <summary className="kui-guides__summary">{block.title}</summary>
               <div dir={isRtlGuideLocale(usedLocale) ? "rtl" : "ltr"} lang={usedLocale} className="kui-guides__body">
                 <div className="kui-guides__badges">
-                  {isGuideUnreviewed(block) ? <span className={cx("kui-guides__badge", classNames?.badge)} data-kind="draft">{labels.draft}</span> : null}
+                  {isGuideUnreviewed(block) ? <span className={cx("kui-guides__badge", classNames?.badge)} data-kind="draft">{usedLocale === "en" && labels.draftSource ? labels.draftSource : labels.draft}</span> : null}
                   {usedLocale !== locale ? <span className={cx("kui-guides__badge", classNames?.badge)} data-kind="fallback">{labels.fallback}</span> : null}
                   {(g.gates ?? []).length > 0 ? <span className={cx("kui-guides__badge", classNames?.badge)} data-kind="gated">{labels.needsFeature}</span> : null}
                 </div>

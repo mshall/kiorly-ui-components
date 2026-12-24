@@ -113,3 +113,30 @@ describe("routes fallback (never invents a link)", () => {
     expect(guidesFromMarkdown([md.replace("locale: en", "locale: en\nroute: /own")], { routes: { "g-1": "/pos" } })[0]!.deepLink).toBe("/own");
   });
 });
+
+describe("step numbers and the source-text badge", () => {
+  const labels = { search: "S", draft: "Draft translation", draftSource: "Not yet reviewed", fallback: "F", needsFeature: "N", open: "O", results: (n: number) => `${n}` };
+  it("keeps list-style on the steps list against a Tailwind-preflight-like reset", () => {
+    const css = readFileSync(join(process.cwd(), "src/styles/components.css"), "utf8");
+    const rule = /\.kui-guides__steps\s*\{([^}]*)\}/.exec(css)![1]!;
+    expect(rule).toMatch(/list-style:\s*decimal/);
+    const style = document.createElement("style");
+    style.textContent = `ol, ul, menu { list-style: none; margin: 0; padding: 0; } .kui-guides__steps { ${rule} }`;
+    document.head.appendChild(style);
+    const { container } = render(<GuideViewer guides={guidesFromMarkdown([read("dental-d-consent.en.md")])} locale="en" labels={labels} />);
+    expect(getComputedStyle(container.querySelector(".kui-guides__steps")!).listStyleType).toBe("decimal");
+    style.remove();
+  });
+  it("uses draftSource for an unreviewed English source article, draft for a translation, and draft when draftSource is absent", () => {
+    const en = guidesFromMarkdown([read("dental-d-consent.en.md"), read("dental-d-consent.fr.md")]);
+    expect(en[0]!.locales.en!.status).toBe("SOURCE_AUTHORED");
+    const a = render(<GuideViewer guides={en} locale="en" labels={labels} />);
+    expect(a.container.querySelector("[data-kind='draft']")!.textContent).toBe("Not yet reviewed");
+    a.unmount();
+    const b = render(<GuideViewer guides={en} locale="fr" labels={labels} />);
+    expect(b.container.querySelector("[data-kind='draft']")!.textContent).toBe("Draft translation");
+    b.unmount();
+    const c = render(<GuideViewer guides={en} locale="en" labels={{ ...labels, draftSource: undefined }} />);
+    expect(c.container.querySelector("[data-kind='draft']")!.textContent).toBe("Draft translation");
+  });
+});
