@@ -1,11 +1,26 @@
 import type { Guide, GuideLocale, GuideLocaleBlock, GuideStep } from "./guide-model";
-import { GUIDE_LOCALES } from "./guide-model";
+import { GUIDE_LOCALES, safeDeepLink } from "./guide-model";
 
 /**
  * Markdown guide articles (YAML front matter + numbered "Steps" section) to the viewer model. Framework-free, build-time friendly
  * (feed it raw file text from `import.meta.glob(..., { query: "?raw" })` or a Metro asset); no copy, no network, no HTML is produced.
  * Supported front matter: `guideId`, `locale`, `persona` or `personas: [a, b]`, `deepLink` or `route`, `status` or `reviewStatus` (string or `[a, b]`), `module` or `area` or `product`.
  */
+export interface GuideMarkdownOptions {
+  /**
+   * Extra words that introduce a step condition when the condition is NOT in backticks, e.g. `_(only if: the patient is a minor)_`.
+   * Added to the built-in authoring markers (English, Arabic, French, Spanish). A condition written in backticks (`_(<any words>: \`perm:x\`)_`) is recognised under any marker.
+   */
+  conditionMarkers?: readonly string[];
+  /** Treat every trailing `_( ... )_` of a step as its condition (authoring styles that carry the condition as bare prose). Default: off. */
+  bareConditions?: boolean;
+  /**
+   * Fallback in-app routes by `guideId` for articles without `deepLink`/`route` front matter. Build-time data supplied by the product: nothing is ever derived or invented.
+   * Front matter wins; every route still has to pass `safeDeepLink`.
+   */
+  routes?: Readonly<Record<string, string>>;
+}
+
 export interface ParsedGuideArticle {
   guideId: string;
   locale: GuideLocale;
@@ -43,10 +58,28 @@ export function splitFrontMatter(markdown: string): { data: Record<string, strin
 }
 
 const STEP_HEADING = /^\s*(4\.|[^\s]*\s*(steps|الخطوات|étapes|pasos)\b)/i;
-const CONDITION = /\s*_\(applies when:\s*(.+?)\)_\s*$/;
+/** The last `_( ... )_` of a step line (no nested `_(`). */
+const TRAILING = /\s*_\(((?:(?!_\().)+)\)_\s*$/;
+/** Authoring markers of the KFB article generators (syntax, not UI copy): English, Arabic, French, Spanish. */
+const BUILT_IN_MARKERS = ["applies when", "applies if", "ينطبق عندما", "ينطبق إذا", "s'applique si", "s'applique quand", "se aplica si", "se aplica cuando"];
+const normMarker = (m: string) => m.normalize("NFC").replace(/[\u2018\u2019\u02bc]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
+
+/** The condition of a step line, or null. Accepts `_(<marker>: cond)_`; a backticked cond is accepted under any marker, so a language the parser has not seen still works. */
+function conditionOf(text: string, opts: GuideMarkdownOptions | undefined): { text: string; when: string } | null {
+  const t = TRAILING.exec(text);
+  if (!t) return null;
+  const inner = t[1]!.trim();
+  const labelled = /^([^:`()]{1,60}):\s*(.+)$/.exec(inner);
+  if (labelled) {
+    const rest = labelled[2]!.trim();
+    const markers = new Set([...BUILT_IN_MARKERS, ...(opts?.conditionMarkers ?? [])].map(normMarker));
+    if (/^`[^`]+`$/.test(rest) || markers.has(normMarker(labelled[1]!))) return { text: text.slice(0, t.index).trim(), when: rest.replace(/`/g, "") };
+  }
+  return opts?.bareConditions && inner ? { text: text.slice(0, t.index).trim(), when: inner.replace(/`/g, "") } : null;
+}
 
 /** The numbered list of the steps section: the "4." heading, else a heading named Steps, else the first section with 2+ numbered items. */
-function extractSteps(body: string): GuideStep[] {
+function extractSteps(body: string, opts?: GuideMarkdownOptions): GuideStep[] {
   const sections: Array<{ heading: string; lines: string[] }> = [{ heading: "", lines: [] }];
   for (const line of body.split("\n")) {
     if (line.startsWith("## ")) sections.push({ heading: line.slice(3).trim(), lines: [] });
@@ -59,22 +92,20 @@ function extractSteps(body: string): GuideStep[] {
     sections.find((s) => items(s.lines).length >= 2);
   if (!pick) return [];
   return items(pick.lines).map((m) => {
-    let text = m[2]!.trim();
-    const c = CONDITION.exec(text);
-    let when: string | undefined;
-    if (c) { when = c[1]!.replace(/`/g, ""); text = text.replace(CONDITION, "").trim(); }
-    return { id: `s${m[1]}`, text, ...(when ? { when } : {}) };
+    const raw = m[2]!.trim();
+    const c = conditionOf(raw, opts);
+    return { id: `s${m[1]}`, text: c ? c.text : raw, ...(c ? { when: c.when } : {}) };
   });
 }
 
 /** Parses one article; returns null when it has no `guideId` or `locale` in the supported list, or no steps. */
-export function parseGuideMarkdown(markdown: string): ParsedGuideArticle | null {
+export function parseGuideMarkdown(markdown: string, options?: GuideMarkdownOptions): ParsedGuideArticle | null {
   const { data, body } = splitFrontMatter(markdown);
   const guideId = data.guideId ? scalar(data.guideId) : "";
   const locale = (data.locale ? scalar(data.locale) : "") as GuideLocale;
   if (!guideId || !GUIDE_LOCALES.includes(locale)) return null;
   const title = /^#\s+(.+)$/m.exec(body)?.[1]?.trim() ?? guideId;
-  const steps = extractSteps(body);
+  const steps = extractSteps(body, options);
   if (steps.length === 0) return null;
   const personas = data.personas ? list(data.personas) : data.persona ? [scalar(data.persona)] : [];
   const statuses = list(data.status ?? data.reviewStatus ?? "UNREVIEWED");
@@ -89,7 +120,7 @@ export function parseGuideMarkdown(markdown: string): ParsedGuideArticle | null 
 }
 
 /** Merges parsed per-locale articles into guides keyed by `guideId` (personas, module and deep link come from the first article that has them, English preferred). */
-export function mergeGuideArticles(articles: ReadonlyArray<ParsedGuideArticle | null | undefined>): Guide[] {
+export function mergeGuideArticles(articles: ReadonlyArray<ParsedGuideArticle | null | undefined>, options?: Pick<GuideMarkdownOptions, "routes">): Guide[] {
   const byId = new Map<string, ParsedGuideArticle[]>();
   for (const a of articles) if (a) byId.set(a.guideId, [...(byId.get(a.guideId) ?? []), a]);
   const out: Guide[] = [];
@@ -101,7 +132,7 @@ export function mergeGuideArticles(articles: ReadonlyArray<ParsedGuideArticle | 
       guideId,
       module: ordered.find((a) => a.module)?.module ?? "",
       personas: ordered.find((a) => a.personas.length)?.personas ?? [],
-      deepLink: ordered.find((a) => a.deepLink)?.deepLink,
+      deepLink: ordered.find((a) => a.deepLink)?.deepLink ?? (safeDeepLink(options?.routes?.[guideId]) ?? undefined),
       locales,
     });
   }
@@ -109,6 +140,6 @@ export function mergeGuideArticles(articles: ReadonlyArray<ParsedGuideArticle | 
 }
 
 /** One call for a build step: raw markdown texts in, guides out. */
-export function guidesFromMarkdown(texts: readonly string[]): Guide[] {
-  return mergeGuideArticles(texts.map(parseGuideMarkdown));
+export function guidesFromMarkdown(texts: readonly string[], options?: GuideMarkdownOptions): Guide[] {
+  return mergeGuideArticles(texts.map((t) => parseGuideMarkdown(t, options)), options);
 }

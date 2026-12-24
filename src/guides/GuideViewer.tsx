@@ -1,12 +1,14 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { cx } from "../core";
 import { useMergedProps } from "../react/provider";
-import { guideBlockFor, guidesForPersonas, inlineSegments, isGuideUnreviewed, isRtlGuideLocale, safeDeepLink, searchGuides, type Guide, type GuideLocale } from "./guide-model";
+import { describeGuideCondition, guideBlockFor, guidesForPersonas, inlineSegments, isGuideUnreviewed, isRtlGuideLocale, safeDeepLink, searchGuides, type Guide, type GuideConditionLabels, type GuideLocale } from "./guide-model";
 
 export interface GuideViewerLabels {
   /** Accessible name of the search box and its placeholder. */
   search: string;
   draft: string;
+  /** Optional wording for an unreviewed article in the English source text (status such as SOURCE_AUTHORED): it is not a translation, so "Draft translation" would mislead. Falls back to `draft`. */
+  draftSource?: string;
   fallback: string;
   needsFeature: string;
   /** Text of the deep link ("Open this screen"). */
@@ -15,6 +17,8 @@ export interface GuideViewerLabels {
   results: (count: number) => string;
   /** Prefix for a step that applies only in some situations (the condition text follows). Without it the condition is not shown. */
   appliesWhen?: string;
+  /** Readable wording for the condition tokens (`perm:...`, `flag:...`). Without it the condition text is shown as written in the guide. The product owns the dictionary. */
+  conditions?: GuideConditionLabels;
   /** Shown when the search finds nothing. */
   empty?: string;
 }
@@ -66,7 +70,7 @@ export function GuideViewer(raw: GuideViewerProps) {
               <summary className="kui-guides__summary">{block.title}</summary>
               <div dir={isRtlGuideLocale(usedLocale) ? "rtl" : "ltr"} lang={usedLocale} className="kui-guides__body">
                 <div className="kui-guides__badges">
-                  {isGuideUnreviewed(block) ? <span className={cx("kui-guides__badge", classNames?.badge)} data-kind="draft">{labels.draft}</span> : null}
+                  {isGuideUnreviewed(block) ? <span className={cx("kui-guides__badge", classNames?.badge)} data-kind="draft">{usedLocale === "en" && labels.draftSource ? labels.draftSource : labels.draft}</span> : null}
                   {usedLocale !== locale ? <span className={cx("kui-guides__badge", classNames?.badge)} data-kind="fallback">{labels.fallback}</span> : null}
                   {(g.gates ?? []).length > 0 ? <span className={cx("kui-guides__badge", classNames?.badge)} data-kind="gated">{labels.needsFeature}</span> : null}
                 </div>
@@ -74,7 +78,7 @@ export function GuideViewer(raw: GuideViewerProps) {
                   {block.steps.map((s) => (
                     <li key={s.id}>
                       {inlineSegments(s.text).map((seg, i) => (seg.bold ? <strong key={i}>{seg.text}</strong> : <span key={i}>{seg.text}</span>))}
-                      {s.when && labels.appliesWhen ? <small className="kui-guides__when" dir="auto"> ({labels.appliesWhen}: {s.when})</small> : null}
+                      {s.when && labels.appliesWhen ? <small className="kui-guides__when" dir="auto"> ({labels.appliesWhen}: {labels.conditions ? describeGuideCondition(s.when, labels.conditions) : s.when})</small> : null}
                     </li>
                   ))}
                 </ol>
