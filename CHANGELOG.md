@@ -2,6 +2,10 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## 0.9.0 (2026-12-25)
+### Added
+- `/react`: `Combobox`, a searchable single choice next to `SelectField` (WAI-ARIA editable combobox with a listbox popup: `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`; Down, Up, Enter, Escape, Alt+Down; disabled options skipped; groups; accent- and Arabic-mark-insensitive default filter or your own `filter`; async options through `filter={false}`, `onInputChange`, `loading`; clear button, empty state and result announcements with caller wording; never reacts to keys during IME composition; `name` posts the value in a form; `renderOption` slot and `classNames`). Component name `Combobox` for registry defaults. No dependency.
+
 ## 0.8.0 (2026-12-25)
 ### Added
 - `/react`: `Table` (native `<table>` with caption, `scope`d headers and an optional `<th scope="row">` column; sortable header buttons with `aria-sort` on the active column, client sort (locale- and numeric-aware, empty last) or `sortMode="manual"`; optional row selection with named checkboxes or radios and a select-all with indeterminate state; sticky header; `density` compact / comfortable / spacious with `--kui-table-cell-padding-*`; `empty`, `error`, `loading` slots; `rowProps`, `classNames`). Component name `Table` for registry defaults.
