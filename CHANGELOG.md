@@ -2,17 +2,18 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
-## 0.9.0-rc.3 (2026-12-26, pre-release)
+## 0.10.0 (2026-12-26)
 ### Added
 - `/guides`: `parseGuideMarkdown`, `mergeGuideArticles`, `guidesFromMarkdown`, `splitFrontMatter` turn the KFB markdown articles (YAML front matter, numbered Steps section, any of ar/en/fr/es) into the viewer model; checked against the real articles of lab, pharmacy, dental, radiology, account and business-mobile. `GuideStep.when` (step condition) and the optional `labels.appliesWhen` of `GuideViewer`.
+### Breaking
+- None (additive).
 
-## 0.9.0-rc.2 (2026-12-26, pre-release)
+## 0.9.0 (2026-12-26)
+Stable release. The code is identical to the pre-release `v0.9.0-rc.2` (commit `61eaf1c613c903ccf53805f41005d84c22a8d93d`, which is `v0.9.0-rc.1` at `3601fd2e05fd099703795be0ffd9dce14cdd6815` plus `GuideViewer`); only the version line and this heading changed. `rc.1` was adopted in Lab (tokens, Lab PR 71) with axe, RTL and pixel evidence; the `rc.2` addition is a new entry and scoped CSS classes, with no token or existing rule change.
+
+This is the first tag since 0.5.1, so it carries everything listed under 0.6.0 to 0.9.0 plus the accessibility fixes below.
 ### Added
 - `/guides`: `GuideViewer` (role-filtered by personas, searchable, per-guide RTL, English fallback badge, draft badge, in-app deep links only) and the framework-free model (`guidesForPersonas`, `guideBlockFor`, `searchGuides`, `safeDeepLink`, `inlineSegments`, `toGuideLocale`, `isRtlGuideLocale`, `isGuideUnreviewed`). Moved from the Clinic Help Centre (KFB_VISUAL_GUIDES). No built-in copy: labels, personas, locale and link rendering (`renderLink`, for the product router) are props. Registry name `GuideViewer`; CSS `.kui-guides*`; contrast pair `link` on `surface`.
-
-## 0.9.0-rc.1 (2026-12-26, pre-release)
-Release candidate of 0.9.0. It is the first tag since 0.5.1 and therefore carries everything listed under 0.6.0 to 0.9.0 plus the accessibility fixes below. Nothing is added after the candidate except fixes found while a product adopts it. Stable `0.9.0` is the same code with the version line changed.
-### Added
 - Token `--kx-font-latin` (Tailwind key `kx-latin`): the single Latin typeface token (Jost first, same stack as before). `--kx-font` is now `var(--kx-font-latin)`; the computed value is byte-identical, so no visual change. `--kx-font-ar` and the RTL switch are untouched. Founder decision D-X. Rollback: revert `typography.stack` in `tokens/tokens.json`.
 - `docs/FONTS.md`: Jost licence record (SIL OFL 1.1), self-host WOFF2 subset recipe, `font-display` and preload policy, clinical readability notes (tabular figures, confusable glyphs, x-height), mobile adapter. No font files are added to this repository.
 ### Fixed (accessibility, no API change)
@@ -23,7 +24,7 @@ Release candidate of 0.9.0. It is the first tag since 0.5.1 and therefore carrie
 ### Breaking
 - None since 0.5.1 beyond what each 0.x entry below lists (all additive).
 
-## 0.9.0 (2026-12-25)
+## 0.9.0 development entry: Combobox (2026-12-25)
 ### Added
 - `/react`: `Combobox`, a searchable single choice next to `SelectField` (WAI-ARIA editable combobox with a listbox popup: `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`; Down, Up, Enter, Escape, Alt+Down; disabled options skipped; groups; accent- and Arabic-mark-insensitive default filter or your own `filter`; async options through `filter={false}`, `onInputChange`, `loading`; clear button, empty state and result announcements with caller wording; never reacts to keys during IME composition; `name` posts the value in a form; `renderOption` slot and `classNames`). Component name `Combobox` for registry defaults. No dependency.
 
