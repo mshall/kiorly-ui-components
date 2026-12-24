@@ -11,6 +11,7 @@ Goal: catch an unintended pixel change in any shared component before it reaches
 - Cost: free Actions minutes only (one Chromium job, about 2 to 3 minutes). Baseline size is bounded by sectioned screenshots (about 40 images, under 3 MB total); old baselines are replaced, not accumulated.
 
 ## Rules
+- Each section is screenshotted alone (the other sections are hidden first): layout heights are fractional, so a section added above would otherwise shift the rounded screenshot size of those below it by 1 px.
 - Fonts: the gallery uses the system font stack so no binary font enters the public repo (see FONTS.md).
 - A baseline change in a PR must be explained in the PR body (which component, why).
 - Determinism checks: `visual-update-baselines` runs the comparison a second time against the images it just wrote and fails if they differ.
