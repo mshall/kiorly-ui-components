@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 // Visual regression: Chromium only, three viewports (phone, tablet, desktop), reduced motion. Baselines live in visual/baselines/<viewport>/ and are
-// generated on the CI runner (see docs/VISUAL-REGRESSION.md). 6 sections x LTR/RTL x light/dark x 3 viewports = 72 screenshots (W259, measured in W237: about 38 s on one worker, about 14 s on four).
+// generated on the CI runner (see docs/VISUAL-REGRESSION.md). 6 sections + dialog x LTR/RTL x light/dark x 3 viewports = 84 screenshots (7 shots per combination) (W259, measured in W237: about 38 s on one worker, about 14 s on four).
 const viewports = { phone: { width: 375, height: 812 }, tablet: { width: 768, height: 1024 }, desktop: { width: 1280, height: 900 } };
 export default defineConfig({
   testDir: "visual",

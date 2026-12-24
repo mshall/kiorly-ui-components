@@ -1,5 +1,5 @@
 name: visual
-# Visual regression (plain job, NOT in ci-required until two weeks of stable green). Compares the static gallery (72 shots: 3 viewports x LTR/RTL x light/dark)
+# Visual regression (plain job, NOT in ci-required until two weeks of stable green). Compares the static gallery (84 shots: 3 viewports x LTR/RTL x light/dark)
 # with the baselines committed under visual/baselines/<viewport>/. A missing or different baseline FAILS the job (W259: the bootstrap skip is gone).
 on:
   pull_request:
