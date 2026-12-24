@@ -56,7 +56,7 @@ function Legend({ series }: { series: Series[] }) {
   return <ul className="kui-chart__legend">{series.map((s, i) => <li key={s.id}><svg width="14" height="10" aria-hidden="true"><Marker i={i} x={7} y={5} /></svg>{s.label}</li>)}</ul>;
 }
 function Marker({ i, x, y }: { i: number; x: number; y: number }) {
-  const c = { fill: `var(--kui-chart-${(i % 6) + 1})`, stroke: "var(--kx-surface)", strokeWidth: 1 };
+  const c = { fill: `var(--kui-chart-${(i % 6) + 1})`, stroke: "var(--kx-surface)", strokeWidth: 1, "data-series": i % 6 };
   switch (i % 4) {
     case 0: return <circle cx={x} cy={y} r={4} {...c} />;
     case 1: return <rect x={x - 4} y={y - 4} width={8} height={8} {...c} />;
@@ -80,7 +80,7 @@ export function BarChart({ title, categories, series, formatValue = defaultForma
     <figure className={cx("kui-chart", className)}>
       <Frame title={title} height={height}>
         {[0, 0.5, 1].map((f) => { const v = min + (max - min) * f; return <g key={f}><line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} className="kui-chart__grid" /><text x={rtl ? W - 4 : 4} y={y(v) + 3} textAnchor={rtl ? "end" : "start"} className="kui-chart__tick">{formatValue(v)}</text></g>; })}
-        {series.map((s, si) => s.values.map((v, ci) => <rect key={`${s.id}${ci}`} x={bx(ci, si)} y={Math.min(y(v), y(0))} width={bw} height={Math.abs(y(v) - y(0))} fill={`var(--kui-chart-${(si % 6) + 1})`} rx={2} />))}
+        {series.map((s, si) => s.values.map((v, ci) => <rect key={`${s.id}${ci}`} x={bx(ci, si)} y={Math.min(y(v), y(0))} width={bw} height={Math.abs(y(v) - y(0))} fill={`var(--kui-chart-${(si % 6) + 1})`} rx={2} data-series={si % 6} />))}
         {categories.map((c, ci) => <text key={c + ci} x={bx(ci, 0) + (bw * series.length) / 2} y={height - 10} textAnchor="middle" className="kui-chart__tick">{c}</text>)}
       </Frame>
       <Legend series={series} />
@@ -105,7 +105,7 @@ export function LineChart({ title, categories, series, formatValue = defaultForm
         {[0, 0.5, 1].map((f) => { const v = min + (max - min) * f; return <g key={f}><line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} className="kui-chart__grid" /><text x={rtl ? W - 4 : 4} y={y(v) + 3} textAnchor={rtl ? "end" : "start"} className="kui-chart__tick">{formatValue(v)}</text></g>; })}
         {series.map((s, si) => (
           <g key={s.id}>
-            <polyline fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" stroke={`var(--kui-chart-${(si % 6) + 1})`} points={s.values.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />
+            <polyline fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" stroke={`var(--kui-chart-${(si % 6) + 1})`} data-series={si % 6} points={s.values.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />
             {s.values.map((v, i) => <Marker key={i} i={si} x={x(i)} y={y(v)} />)}
           </g>
         ))}
@@ -146,7 +146,7 @@ export function Donut({ title, slices, formatValue = defaultFormat, showTable = 
     <figure className={cx("kui-chart kui-chart--donut", className)}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={title} className="kui-chart__svg">
         {total === 0 ? <circle cx={c} cy={c} r={r} fill="none" stroke="var(--kx-border)" strokeWidth={14} /> : slices.map((s, i) => {
-          const len = (Math.max(0, s.value) / total) * circ; const el = <circle key={s.id} cx={c} cy={c} r={r} fill="none" stroke={`var(--kui-chart-${(i % 6) + 1})`} strokeWidth={14} strokeDasharray={`${len} ${circ - len}`} strokeDashoffset={-acc} transform={`rotate(-90 ${c} ${c})`} />; acc += len; return el;
+          const len = (Math.max(0, s.value) / total) * circ; const el = <circle key={s.id} cx={c} cy={c} r={r} fill="none" stroke={`var(--kui-chart-${(i % 6) + 1})`} strokeWidth={14} strokeDasharray={`${len} ${circ - len}`} data-series={i % 6} strokeDashoffset={-acc} transform={`rotate(-90 ${c} ${c})`} />; acc += len; return el;
         })}
       </svg>
       <ul className="kui-chart__legend">{slices.map((s, i) => <li key={s.id}><svg width="14" height="10" aria-hidden="true"><Marker i={i} x={7} y={5} /></svg>{s.label}: {formatValue(s.value)}{total ? ` (${Math.round((s.value / total) * 100)}%)` : ""}</li>)}</ul>
