@@ -2,6 +2,12 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## 0.10.0 (2026-12-26)
+### Added
+- `/guides`: `parseGuideMarkdown`, `mergeGuideArticles`, `guidesFromMarkdown`, `splitFrontMatter` turn the KFB markdown articles (YAML front matter, numbered Steps section, any of ar/en/fr/es) into the viewer model; checked against the real articles of lab, pharmacy, dental, radiology, account and business-mobile. `GuideStep.when` (step condition) and the optional `labels.appliesWhen` of `GuideViewer`.
+### Breaking
+- None (additive).
+
 ## 0.9.0 (2026-12-26)
 Stable release. The code is identical to the pre-release `v0.9.0-rc.2` (commit `61eaf1c613c903ccf53805f41005d84c22a8d93d`, which is `v0.9.0-rc.1` at `3601fd2e05fd099703795be0ffd9dce14cdd6815` plus `GuideViewer`); only the version line and this heading changed. `rc.1` was adopted in Lab (tokens, Lab PR 71) with axe, RTL and pixel evidence; the `rc.2` addition is a new entry and scoped CSS classes, with no token or existing rule change.
 

@@ -1,6 +1,6 @@
 {
   "name": "@kiorly/ui-components",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Kiorly shared UI: design tokens, headless primitives and styled React components with RTL, dark and light themes and accessibility built in. No built-in copy, no network, no secrets.",
   "license": "UNLICENSED",
   "private": false,

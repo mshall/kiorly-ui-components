@@ -173,11 +173,15 @@
       "GuideViewer",
       "guideBlockFor",
       "guidesForPersonas",
+      "guidesFromMarkdown",
       "inlineSegments",
       "isGuideUnreviewed",
       "isRtlGuideLocale",
+      "mergeGuideArticles",
+      "parseGuideMarkdown",
       "safeDeepLink",
       "searchGuides",
+      "splitFrontMatter",
       "toGuideLocale"
     ],
     "./deploy": [
@@ -300,6 +304,7 @@
     "kui-guides__subtitle",
     "kui-guides__summary",
     "kui-guides__title",
+    "kui-guides__when",
     "kui-loading",
     "kui-loading__indicator",
     "kui-pill",

@@ -13,6 +13,8 @@ export interface GuideViewerLabels {
   open: string;
   /** Result count line, caller-formatted (plural rules are the product's). */
   results: (count: number) => string;
+  /** Prefix for a step that applies only in some situations (the condition text follows). Without it the condition is not shown. */
+  appliesWhen?: string;
   /** Shown when the search finds nothing. */
   empty?: string;
 }
@@ -70,7 +72,10 @@ export function GuideViewer(raw: GuideViewerProps) {
                 </div>
                 <ol className={cx("kui-guides__steps", classNames?.steps)}>
                   {block.steps.map((s) => (
-                    <li key={s.id}>{inlineSegments(s.text).map((seg, i) => (seg.bold ? <strong key={i}>{seg.text}</strong> : <span key={i}>{seg.text}</span>))}</li>
+                    <li key={s.id}>
+                      {inlineSegments(s.text).map((seg, i) => (seg.bold ? <strong key={i}>{seg.text}</strong> : <span key={i}>{seg.text}</span>))}
+                      {s.when && labels.appliesWhen ? <small className="kui-guides__when" dir="auto"> ({labels.appliesWhen}: {s.when})</small> : null}
+                    </li>
                   ))}
                 </ol>
                 {href ? (
