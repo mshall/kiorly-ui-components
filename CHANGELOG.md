@@ -2,6 +2,11 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## 0.7.0 (2026-12-25)
+### Added
+- `/react`: `Tabs` (WAI-ARIA tabs: `tablist` / `tab` / `tabpanel`, roving tabindex, arrow keys that follow `dir`, Home and End, automatic or manual activation, horizontal or vertical, disabled tabs skipped, `keepMounted`, slots `startIcon` / `endAddon`, `classNames`). Caller-supplied wording only. Component name `Tabs` for registry defaults.
+- `/headless`: `getRovingTarget` (pure keyboard-navigation helper, reused by later widgets).
+
 ## 0.6.0 (2026-12-24)
 ### Added
 - `/strings`: opt-in French (`fr`) and Spanish (`es`) packs with exactly the English keys (75 each), plus `optInLocale`, `optInPack`, `optInLocales`, `shippablePack`, `reviewStatusOf`, `reviewManifest`. Nothing changes by default: `fr` and `es` still fall back to English until a product calls `optInLocale`.
