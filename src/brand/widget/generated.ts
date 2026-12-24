@@ -442,8 +442,27 @@ export const REGISTRY = {
         "light": "#E6F3F9",
         "dark": "#243649"
       }
+    },
+    "aesthetics": {
+      "name": "Kiorly Aesthetics",
+      "nameAr": "كيورلي للتجميل",
+      "label": "Aesthetics",
+      "light": "#E8735E",
+      "dark": "#E8735E",
+      "accent": {
+        "light": "#E8735E",
+        "dark": "#E8735E"
+      },
+      "accentText": {
+        "light": "#B8432E",
+        "dark": "#EE8873"
+      },
+      "accentSoft": {
+        "light": "#FDF0ED",
+        "dark": "#2A1F2B"
+      }
     }
   }
 } as const;
-export type KiorlyProductId = "core" | "business" | "clinic" | "pharmacy" | "laboratory" | "radiology" | "dental" | "nurse" | "surgical" | "medical-travel";
-export const PRODUCT_IDS = ["core","business","clinic","pharmacy","laboratory","radiology","dental","nurse","surgical","medical-travel"] as const;
+export type KiorlyProductId = "core" | "business" | "clinic" | "pharmacy" | "laboratory" | "radiology" | "dental" | "nurse" | "surgical" | "medical-travel" | "aesthetics";
+export const PRODUCT_IDS = ["core","business","clinic","pharmacy","laboratory","radiology","dental","nurse","surgical","medical-travel","aesthetics"] as const;

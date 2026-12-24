@@ -351,6 +351,37 @@
         "light": "#FFFFFF",
         "dark": "#101322"
       }
+    },
+    "aesthetics": {
+      "name": "Kiorly Aesthetics",
+      "nameAr": "كيورلي للتجميل",
+      "label": "Aesthetics",
+      "light": "#E8735E",
+      "dark": "#E8735E",
+      "accent": {
+        "light": "#E8735E",
+        "dark": "#E8735E"
+      },
+      "accentText": {
+        "light": "#B8432E",
+        "dark": "#EE8873"
+      },
+      "accentSoft": {
+        "light": "#FDF0ED",
+        "dark": "#2A1F2B"
+      },
+      "accentSolid": {
+        "light": "#E8735E",
+        "dark": "#E8735E"
+      },
+      "accentHover": {
+        "light": "#FA836D",
+        "dark": "#FA836D"
+      },
+      "onAccent": {
+        "light": "#111827",
+        "dark": "#101322"
+      }
     }
   }
 }
