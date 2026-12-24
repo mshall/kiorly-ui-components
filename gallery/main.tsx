@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { applyTheme } from "../src/core";
-import { Button, Dialog, EmptyState, ErrorState, KiorlyUIProvider, LoadingState, PhoneField, SelectField, StatusPill, TextField, FileField, DateTimeField, Tabs } from "../src/react";
+import { Button, Dialog, EmptyState, ErrorState, KiorlyUIProvider, LoadingState, PhoneField, SelectField, StatusPill, TextField, FileField, DateTimeField, Tabs, Table } from "../src/react";
 import { SignInShell, SlotPicker } from "../src/patterns";
 
 // Static, deterministic gallery for visual regression: no network, no fonts, no clock, no animation. ?dir=rtl|ltr &theme=light|dark
@@ -20,6 +20,7 @@ createRoot(document.getElementById("root")!).render(
     <Section id="fields"><TextField label="Name" description="As on ID" /><TextField label="E-mail" type="email" error="Invalid e-mail" /><PhoneField label="Phone" /><SelectField label="City" placeholder="Choose" options={[{ value: "c", label: "Cairo" }]} /><DateTimeField kind="date" defaultValue="2026-12-20" /><FileField label="Report" description="PDF only" accept=".pdf" /></Section>
     <Section id="slots"><SlotPicker label="Pick a time" groups={[{ id: "d", label: "Mon", slots: [{ id: "a", label: "09:00" }, { id: "b", label: "09:30", disabled: true }, { id: "c", label: "10:00" }] }]} /></Section>
     <Section id="tabs"><Tabs label="Visit sections" items={[{ id: "a", label: "Overview", panel: <p>Overview panel</p> }, { id: "b", label: "Notes", panel: <p>Notes panel</p>, endAddon: <span>3</span> }, { id: "c", label: "Labs", panel: <p>Labs panel</p>, disabled: true }]} /></Section>
+    <Section id="table"><Table caption="Patients" columns={[{ id: "n", header: "Name", rowHeader: true, sortable: true, sortValue: (r: { n: string; a: number }) => r.n, cell: (r) => r.n }, { id: "a", header: "Age", numeric: true, sortable: true, sortValue: (r) => r.a, cell: (r) => r.a }]} rows={[{ n: "Mona", a: 34 }, { n: "Adam", a: 9 }]} getRowId={(r) => r.n} selection="multiple" selectAllLabel="Select all" selectRowLabel={(r) => `Select ${r.n}`} defaultSort={{ columnId: "n", direction: "ascending" }} defaultSelectedIds={["Mona"]} /></Section>
     <Section id="signin"><SignInShell passport={{ available: true, onStart: () => {} }} local={{ enabled: true, onSubmit: async () => {} }} error={{ code: "RATE_LIMITED" }} /></Section>
     <Dialog open onOpenChange={() => {}} title="Dialog title">Dialog content</Dialog>
   </KiorlyUIProvider>,

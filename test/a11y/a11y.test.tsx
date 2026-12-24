@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
-import { Button, Dialog, EmptyState, ErrorState, LoadingState, PhoneField, SelectField, FileField, DateTimeField, Toaster, Skeleton, StatusPill, TextField, Tabs } from "../../src/react";
+import { Button, Dialog, EmptyState, ErrorState, LoadingState, PhoneField, SelectField, FileField, DateTimeField, Toaster, Skeleton, StatusPill, TextField, Tabs, Table } from "../../src/react";
 import { createToastStore } from "../../src/toast/store";
 import { BarChart, Donut, LineChart, Sparkline } from "../../src/charts/Charts";
 import { AppShell, SignInShell, SlotPicker } from "../../src/patterns";
@@ -37,6 +37,7 @@ const Gallery = () => (
     <Sparkline title="Spark" values={[1, 3, 2]} />
     <SelectField label="City" placeholder="Choose" options={[{ value: "c", label: "Cairo" }]} />
     <Tabs label="Sections" items={[{ id: "a", label: "Overview", panel: <p>A</p> }, { id: "b", label: "Notes", panel: <p>B</p>, disabled: true }]} />
+    <Table caption="Patients" columns={[{ id: "n", header: "Name", rowHeader: true, sortable: true, sortValue: (r: { n: string }) => r.n, cell: (r) => r.n }]} rows={[{ n: "Mona" }, { n: "Adam" }]} getRowId={(r) => r.n} selection="multiple" selectAllLabel="Select all" selectRowLabel={(r) => `Select ${r.n}`} />
     <SlotPicker label="Pick a time" groups={[{ id: "d", label: "Mon", slots: [{ id: "a", label: "09:00" }, { id: "b", label: "09:30", disabled: true }] }]} />
     <SignInShell labels={{ passport: "Passport", or: "or", passwordHeading: "Password sign-in", email: "E-mail", password: "Password", submit: "Sign in", submitting: "Signing in", unavailable: "n/a", show: "Show", hide: "Hide", loading: "Loading" }} passport={{ available: true, onStart: () => {} }} local={{ enabled: true, onSubmit: async () => {} }} />
     <Dialog open={false} onOpenChange={() => {}} title="Dialog title" closeLabel="Close">content</Dialog>

@@ -186,3 +186,40 @@ export function getRovingTarget(key: string, current: number, disabled: readonly
   }
   return null;
 }
+
+/* ---------------------------------------------------------------- Sorting (pure) */
+
+export type SortDirection = "ascending" | "descending";
+export type SortValue = string | number | boolean | Date | null | undefined;
+
+/**
+ * Compare two cell values. Empty values (`null`, `undefined`, empty string) sort last in BOTH directions, numbers and dates compare by value, text compares with
+ * `Intl.Collator` (locale aware, numeric aware: "item 2" before "item 10", accents folded). Mixed types fall back to text.
+ */
+export function compareSortValues(a: SortValue, b: SortValue, locale?: string): number {
+  const empty = (v: SortValue) => v === null || v === undefined || v === "";
+  if (empty(a) || empty(b)) return empty(a) ? (empty(b) ? 0 : 1) : -1;
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
+  if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
+  return new Intl.Collator(locale, { numeric: true, sensitivity: "base" }).compare(String(a), String(b));
+}
+
+/** A new array sorted by `getValue`, stable (equal rows keep their order), empty values last in both directions. The input is never mutated. */
+export function sortRows<T>(rows: readonly T[], getValue: (row: T) => SortValue, direction: SortDirection, locale?: string): T[] {
+  const sign = direction === "descending" ? -1 : 1;
+  const collator = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
+  const empty = (v: SortValue) => v === null || v === undefined || v === "";
+  return rows
+    .map((row, index) => ({ row, index, v: getValue(row) }))
+    .sort((x, y) => {
+      if (empty(x.v) || empty(y.v)) return empty(x.v) ? (empty(y.v) ? x.index - y.index : 1) : -1;
+      let c: number;
+      if (typeof x.v === "number" && typeof y.v === "number") c = x.v - y.v;
+      else if (x.v instanceof Date && y.v instanceof Date) c = x.v.getTime() - y.v.getTime();
+      else if (typeof x.v === "boolean" && typeof y.v === "boolean") c = Number(x.v) - Number(y.v);
+      else c = collator.compare(String(x.v), String(y.v));
+      return c === 0 ? x.index - y.index : c * sign;
+    })
+    .map((x) => x.row);
+}
