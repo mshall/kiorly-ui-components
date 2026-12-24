@@ -2,6 +2,16 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## 0.9.0-rc.1 (2026-12-26, pre-release)
+Release candidate of 0.9.0. It is the first tag since 0.5.1 and therefore carries everything listed under 0.6.0 to 0.9.0 plus the accessibility fixes below. Nothing is added after the candidate except fixes found while a product adopts it. Stable `0.9.0` is the same code with the version line changed.
+### Fixed (accessibility, no API change)
+- `ErrorState` request id (`.kui-state__detail`, `data-kind="error"`): text colour `--kx-text-muted` on `--kx-danger-soft` was 4.19:1; now `--kx-text`, 14.52:1 (WCAG AA 4.5:1). The known axe defect list is empty.
+- Windows high contrast and `prefers-contrast: more`: selected slot, command palette selection, pill dot and chart series keep a visible boundary or pattern (rules only inside `@media (forced-colors: active)` and `(prefers-contrast: more)`; normal mode unchanged). Chart marks carry a `data-series` attribute (no visual change). Emulated in Chromium only; not verified in a real Windows high-contrast theme.
+### Release tooling
+- The release workflow attaches a CycloneDX SBOM and a build-provenance attestation next to the tarball and `SHA256SUMS.txt`; tags with a hyphen are published as GitHub pre-releases. Tarball content is unchanged by this.
+### Breaking
+- None since 0.5.1 beyond what each 0.x entry below lists (all additive).
+
 ## 0.9.0 (2026-12-25)
 ### Added
 - `/react`: `Combobox`, a searchable single choice next to `SelectField` (WAI-ARIA editable combobox with a listbox popup: `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`; Down, Up, Enter, Escape, Alt+Down; disabled options skipped; groups; accent- and Arabic-mark-insensitive default filter or your own `filter`; async options through `filter={false}`, `onInputChange`, `loading`; clear button, empty state and result announcements with caller wording; never reacts to keys during IME composition; `name` posts the value in a form; `renderOption` slot and `classNames`). Component name `Combobox` for registry defaults. No dependency.
