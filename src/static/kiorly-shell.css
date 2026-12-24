@@ -22,3 +22,11 @@
 .kx-palette li[aria-selected="true"] { background: var(--accent-soft); color: var(--accent-text); }
 .kx-palette p { margin: 0; padding: 1rem 1.25rem; color: var(--muted); }
 :root[data-density="compact"] :is(td, th) { padding-block: .35rem !important; }
+
+/* Forced colours and increased contrast (W279, DS-14): the palette selection is never a background colour only. */
+@media (forced-colors: active) {
+  .kx-palette li[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; outline: 2px solid CanvasText; outline-offset: -2px; }
+}
+@media (prefers-contrast: more) {
+  .kx-palette li[aria-selected="true"] { outline: 2px solid currentColor; outline-offset: -2px; font-weight: 600; }
+}

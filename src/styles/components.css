@@ -344,4 +344,30 @@
   .kui-combobox__option[data-chosen] { border-inline-start-color: var(--kx-primary-brand, var(--kx-primary)); font-weight: 600; }
   .kui-combobox__option[aria-disabled="true"] { cursor: not-allowed; opacity: 0.55; }
   .kui-combobox__empty { padding: var(--kx-space-4); text-align: center; color: var(--kx-text-muted); font-size: var(--kx-text-sm); line-height: var(--kx-leading-sm); }
+
+  /* ------------------------------------------------------------------ Forced colours and increased contrast (W279, DS-14)
+     Normal-mode visuals are untouched: everything below lives inside the two media queries. Selection and series are never colour only. */
+  @media (forced-colors: active) {
+    .kui-pill__dot { forced-color-adjust: none; background: CanvasText; }
+    .kui-slots__slot[data-selected] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: HighlightText; }
+    .kui-slots__slot[data-selected]::before { content: "\2713\00a0" / ""; }
+    .kui-chart [data-series="0"] { --_c: CanvasText; --_d: none; --_f: CanvasText; --_sw: 1px; }
+    .kui-chart [data-series="1"] { --_c: Highlight; --_d: 6 3; --_f: Canvas; --_sw: 2px; }
+    .kui-chart [data-series="2"] { --_c: LinkText; --_d: 2 3; --_f: LinkText; --_sw: 1px; }
+    .kui-chart [data-series="3"] { --_c: VisitedText; --_d: 8 3 2 3; --_f: Canvas; --_sw: 2px; }
+    .kui-chart [data-series="4"] { --_c: GrayText; --_d: 1 3; --_f: GrayText; --_sw: 1px; }
+    .kui-chart [data-series="5"] { --_c: ActiveText; --_d: 10 4; --_f: Canvas; --_sw: 2px; }
+    .kui-chart :is(rect, path)[data-series] { forced-color-adjust: none; fill: var(--_f); stroke: var(--_c); stroke-width: var(--_sw); }
+    .kui-chart :is(polyline, circle)[data-series] { forced-color-adjust: none; stroke: var(--_c); }
+    .kui-chart polyline[data-series] { stroke-dasharray: var(--_d); }
+  }
+  @media (prefers-contrast: more) {
+    .kui-pill { border-color: var(--_fg); }
+    .kui-pill__dot { box-shadow: 0 0 0 1px var(--_fg); }
+    .kui-slots__slot[data-selected] { font-weight: 700; }
+    .kui-slots__slot[data-selected]::before { content: "\2713\00a0" / ""; }
+    .kui-chart__grid { stroke: var(--kx-text-muted); }
+    .kui-chart__tick { fill: var(--kx-text); }
+    .kui-chart rect[data-series] { stroke: var(--kx-text); stroke-width: 1px; }
+  }
 }
