@@ -14,7 +14,7 @@ import type { StringMap } from "../strings";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger" | "product";
 
-export type ComponentName = "Button" | "StatusPill" | "EmptyState" | "ErrorState" | "LoadingState" | "TextField" | "PhoneField" | "SelectField" | "Dialog" | "Sheet" | "SlotPicker" | "SignInShell" | "AppShell" | "FileField" | "DateTimeField" | "Toaster" | "DeployVersionBanner" | "Tabs" | "Table";
+export type ComponentName = "Button" | "StatusPill" | "EmptyState" | "ErrorState" | "LoadingState" | "TextField" | "PhoneField" | "SelectField" | "Dialog" | "Sheet" | "SlotPicker" | "SignInShell" | "AppShell" | "FileField" | "DateTimeField" | "Toaster" | "DeployVersionBanner" | "Tabs" | "Table" | "Combobox";
 
 export interface VariantExtension {
   className?: string;
