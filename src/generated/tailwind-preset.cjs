@@ -126,6 +126,9 @@ module.exports = {
     "kx": [
       "var(--kx-font)"
     ],
+    "kx-latin": [
+      "var(--kx-font-latin)"
+    ],
     "kx-ar": [
       "var(--kx-font-ar)"
     ],
