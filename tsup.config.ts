@@ -22,7 +22,7 @@ export default defineConfig({
     strings: "src/entries/strings.ts",
   },
   format: ["esm", "cjs"],
-  dts: true,
+  dts: false, // declarations: scripts/build-dts.mjs (native TypeScript 7 tsc; tsup's dts step needs the removed TS JS API)
   sourcemap: false,
   clean: true,
   target: "es2022",

@@ -4,8 +4,6 @@ Semver. While the version is 0.x a MINOR may contain a breaking change, and ever
 
 ## Unreleased
 ### Added
-- Token `--kx-font-latin` (Tailwind key `kx-latin`): the single Latin typeface token (Jost first, same stack as before). `--kx-font` is now `var(--kx-font-latin)`; the computed value is byte-identical, so no visual change. `--kx-font-ar` and the RTL switch are untouched. Founder decision D-X. Rollback: revert `typography.stack` in `tokens/tokens.json`.
-- `docs/FONTS.md`: Jost licence record (SIL OFL 1.1), self-host WOFF2 subset recipe, `font-display` and preload policy, clinical readability notes (tabular figures, confusable glyphs, x-height), mobile adapter. No font files are added to this repository.
 - `/format` (D-Z formatting contract, `docs/FORMATTING-CONTRACT.md`): one pure, DOM-free and React-free entry for money (`formatMoney`, exact minor-unit `formatMoneyMinor`), numbers, percentages, quantities, clinical measurements, doses and ranges, dates, times, date-times, time ranges and appointment windows, phone numbers (`formatPhone`, `normalizePhone`), identifiers and free text (`latinizeText`). Latin digits 0-9 in ar, en, fr and es in every engine (results are normalised after `Intl`); separators, currency symbol and placement, date order, month names and 12 or 24 hour time stay locale-aware; Gregorian calendar forced; unknown input renders a fallback, never `NaN` or `0`. Also `resolveFormatLocale`, `bidiDirFor`, `isolate`, `stripBidiMarks`, `latinDigits`, `latinNumerals` and `createFormatter` (bound formatter with optional bidi isolation for receipts, PDFs and messages). Display only: nothing stored is changed.
 - `/format-native`: React Native adapter (`createNativeFormatter` with embeddings, `nativeValueStyle`, `nativeLtr`, `probeIntl`), no `react-native` import.
 - `scripts/numerals-guard.mjs` (bin `kiorly-ui-numerals-guard`, `npm run numerals`): flags direct `Intl.NumberFormat`, `Intl.DateTimeFormat`, `toLocale*String`, Arabic-Indic digit runs and `nu-arab` in non-test source, with a shrink-only per-file baseline (`--init`, `--tighten`, never raises). This repository's own baseline is 0 and is enforced in the existing unit job (`test/numerals-guard.test.ts`).
@@ -14,6 +12,19 @@ Semver. While the version is 0.x a MINOR may contain a breaking change, and ever
 - `CountUp` default formatter calls the contract (`formatNumber(n, "en-US")`); output unchanged.
 ### Breaking
 - None. Additive; `/i18n` (`installWesternDigits`, `toWesternDigits`) is unchanged.
+
+## 0.9.0-rc.1 (2026-12-26, pre-release)
+Release candidate of 0.9.0. It is the first tag since 0.5.1 and therefore carries everything listed under 0.6.0 to 0.9.0 plus the accessibility fixes below. Nothing is added after the candidate except fixes found while a product adopts it. Stable `0.9.0` is the same code with the version line changed.
+### Added
+- Token `--kx-font-latin` (Tailwind key `kx-latin`): the single Latin typeface token (Jost first, same stack as before). `--kx-font` is now `var(--kx-font-latin)`; the computed value is byte-identical, so no visual change. `--kx-font-ar` and the RTL switch are untouched. Founder decision D-X. Rollback: revert `typography.stack` in `tokens/tokens.json`.
+- `docs/FONTS.md`: Jost licence record (SIL OFL 1.1), self-host WOFF2 subset recipe, `font-display` and preload policy, clinical readability notes (tabular figures, confusable glyphs, x-height), mobile adapter. No font files are added to this repository.
+### Fixed (accessibility, no API change)
+- `ErrorState` request id (`.kui-state__detail`, `data-kind="error"`): text colour `--kx-text-muted` on `--kx-danger-soft` was 4.19:1; now `--kx-text`, 14.52:1 (WCAG AA 4.5:1). The known axe defect list is empty.
+- Windows high contrast and `prefers-contrast: more`: selected slot, command palette selection, pill dot and chart series keep a visible boundary or pattern (rules only inside `@media (forced-colors: active)` and `(prefers-contrast: more)`; normal mode unchanged). Chart marks carry a `data-series` attribute (no visual change). Emulated in Chromium only; not verified in a real Windows high-contrast theme.
+### Release tooling
+- The release workflow attaches a CycloneDX SBOM and a build-provenance attestation next to the tarball and `SHA256SUMS.txt`; tags with a hyphen are published as GitHub pre-releases. Tarball content is unchanged by this.
+### Breaking
+- None since 0.5.1 beyond what each 0.x entry below lists (all additive).
 
 ## 0.9.0 (2026-12-25)
 ### Added
