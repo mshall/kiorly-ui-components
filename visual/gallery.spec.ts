@@ -10,6 +10,9 @@ for (const dir of ["ltr", "rtl"]) {
           await page.goto(`http://localhost:4173/?dir=${dir}&theme=${theme}`);
           await page.locator(`#${id}`).waitFor();
           await closeDialog(page); // the open modal would dim and cover the section
+          // Isolate the section: layout heights are fractional, so a section added above this one (a new component) would shift its pixel offset and
+          // change the rounded screenshot size by 1 px. With every other section hidden the offset is always 0 and baselines do not depend on page order.
+          await page.addStyleTag({ content: `[data-vr]:not(#${id}){display:none!important}` });
           await expect(page.locator(`#${id}`)).toHaveScreenshot(`${id}-${dir}-${theme}.png`);
         });
       }
