@@ -83,6 +83,7 @@
   .kui-state__title { margin: 0; font-size: var(--kx-text-lg); line-height: var(--kx-leading-lg); font-weight: 600; }
   .kui-state__description { margin: 0; max-inline-size: 28rem; color: var(--kx-text-muted); font-size: var(--kx-text-sm); line-height: var(--kx-leading-sm); }
   .kui-state[data-kind="error"] .kui-state__description { color: var(--kx-text); }
+  .kui-state[data-kind="error"] .kui-state__detail { color: var(--kx-text); } /* muted on danger-soft is 4.19:1 (light); text is 14.52:1 */
   .kui-state__detail { margin: 0; font-family: var(--kx-font-mono); font-size: var(--kx-text-xs); color: var(--kx-text-muted); user-select: all; direction: ltr; unicode-bidi: plaintext; }
   .kui-state__action { display: flex; flex-wrap: wrap; gap: var(--kx-space-2); justify-content: center; }
 
