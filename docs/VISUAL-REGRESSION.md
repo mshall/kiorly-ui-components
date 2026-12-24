@@ -20,3 +20,6 @@ Status (W259): 84 screenshots (6 sections and the dialog x LTR/RTL x light/dark 
 
 ## Done when
 Gallery builds, two stable runs agree, the manual update workflow produced one reviewed baseline commit, and the job is listed in `ci-required`.
+
+## Browser axe (W259)
+`visual/axe.spec.ts` runs axe-core inside Chromium on the gallery with the WCAG 2.2 AA and best-practice rule tags, including `color-contrast` and `target-size`, which the jsdom test in `test/a11y` cannot evaluate (that test keeps contrast off; this run sits beside it). 3 viewports x LTR/RTL x light/dark, page and dialog checked separately (an open native modal makes the rest of the page inert and axe then skips it). Page-level rules that do not apply to a harness (one `main`, one `h1`, regions) are ignored. Known defects live in `visual/axe-known.json`: exempt for the exact rule, node and theme only, and the run fails when a listed defect no longer occurs, so the list can only shrink. A seeded low-contrast element and two 10 px targets prove the run reports failures. 0 violations means "none found in the gallery", not WCAG proof (a manual review is still required).
