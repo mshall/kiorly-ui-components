@@ -32,3 +32,11 @@
   [data-kx-rail="collapsed"] ul { padding-inline-start: 0; }
 }
 .kx-rail-toggle { margin-block-end: .5rem; }
+
+/* Forced colours and increased contrast (W279, DS-14): the palette selection is never a background colour only. */
+@media (forced-colors: active) {
+  .kx-palette li[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; outline: 2px solid CanvasText; outline-offset: -2px; }
+}
+@media (prefers-contrast: more) {
+  .kx-palette li[aria-selected="true"] { outline: 2px solid currentColor; outline-offset: -2px; font-weight: 600; }
+}

@@ -2,6 +2,30 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## 0.9.0 (2026-12-25)
+### Added
+- `/react`: `Combobox`, a searchable single choice next to `SelectField` (WAI-ARIA editable combobox with a listbox popup: `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`; Down, Up, Enter, Escape, Alt+Down; disabled options skipped; groups; accent- and Arabic-mark-insensitive default filter or your own `filter`; async options through `filter={false}`, `onInputChange`, `loading`; clear button, empty state and result announcements with caller wording; never reacts to keys during IME composition; `name` posts the value in a form; `renderOption` slot and `classNames`). Component name `Combobox` for registry defaults. No dependency.
+
+## 0.8.0 (2026-12-25)
+### Added
+- `/react`: `Table` (native `<table>` with caption, `scope`d headers and an optional `<th scope="row">` column; sortable header buttons with `aria-sort` on the active column, client sort (locale- and numeric-aware, empty last) or `sortMode="manual"`; optional row selection with named checkboxes or radios and a select-all with indeterminate state; sticky header; `density` compact / comfortable / spacious with `--kui-table-cell-padding-*`; `empty`, `error`, `loading` slots; `rowProps`, `classNames`). Component name `Table` for registry defaults.
+- `/react` `Table` windowing extension point: `virtual={{ rowCount, offset, paddingStart, paddingEnd }}` sets `aria-rowcount`, `aria-rowindex` and spacer rows. No virtualization ships.
+- `/headless`: `sortRows`, `compareSortValues` (pure, stable, non-mutating) and the types `SortDirection`, `SortValue`.
+
+## 0.7.0 (2026-12-25)
+### Added
+- `/react`: `Tabs` (WAI-ARIA tabs: `tablist` / `tab` / `tabpanel`, roving tabindex, arrow keys that follow `dir`, Home and End, automatic or manual activation, horizontal or vertical, disabled tabs skipped, `keepMounted`, slots `startIcon` / `endAddon`, `classNames`). Caller-supplied wording only. Component name `Tabs` for registry defaults.
+- `/headless`: `getRovingTarget` (pure keyboard-navigation helper, reused by later widgets).
+
+## 0.6.0 (2026-12-24)
+### Added
+- `/strings`: opt-in French (`fr`) and Spanish (`es`) packs with exactly the English keys (75 each), plus `optInLocale`, `optInPack`, `optInLocales`, `shippablePack`, `reviewStatusOf`, `reviewManifest`. Nothing changes by default: `fr` and `es` still fall back to English until a product calls `optInLocale`.
+- `review-status.json` (also `@kiorly/ui-components/review-status.json`): every fr and es key group is `UNREVIEWED`, reviewer `PENDING_ASSIGNMENT`. Ten keys are `gated: true` (sign-in security errors, the identity-verification hint, the unsaved-changes warning): their fr and es value is the English text until a native speaker AND the relevant professional review a translation. The neutral UI words are machine drafts (`MACHINE_DRAFT`).
+- `test/locale-packs.test.ts`: key parity (missing and extra keys fail), placeholder parity, manifest partition, gated-keys-stay-English, default fallback unchanged.
+- docs/EXTENDING.md section 11a (opt-in steps and how to consume the manifest).
+### Breaking
+- None. Additive; consumers that do not call `optInLocale` see no difference.
+
 ## 0.5.1 (2026-12-23)
 ### Fixed
 - The published tarball now includes `scripts/prepare.mjs`: `prepare` runs on a `file:` install and the published files list had omitted it (npm install failed MODULE_NOT_FOUND).

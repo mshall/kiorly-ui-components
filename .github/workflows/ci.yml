@@ -12,8 +12,26 @@ permissions:
 # Free GitHub Actions only: public repository, standard runners, no paid features, no secrets used.
 # Every job below is a separate gate; `ci-required` is the ONE check to require on main.
 jobs:
+  # Change detection (W259, CI speed rule). A pull request that touches only documentation (`*.md`, `docs/`) skips the six build and test gates; `naming` and
+  # `secrets` always run (public-repo hygiene covers docs too). Pushes to main, releases and anything uncertain run the full suite. Fail-safe: any detection problem gives code=true.
+  changes:
+    name: changes (docs-only detection)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.c.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 1 }
+      - id: c
+        uses: mshall/kiorly-workspace/.github/actions/changes@88d1e5c71857eff6a2c2fd537da72728a1a9774f
+        with:
+          docs-regex: '(^|/)[^/]+\.md$|^docs/'
+
   tokens:
     name: tokens are generated from source
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,6 +40,8 @@ jobs:
       - run: npm run tokens:check
 
   typecheck:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,6 +50,8 @@ jobs:
       - run: npm run typecheck
 
   unit:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -39,6 +61,8 @@ jobs:
 
   a11y:
     name: a11y (axe in LTR, RTL, light, dark + token contrast)
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -48,6 +72,8 @@ jobs:
 
   public-api:
     name: public API surface
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -58,6 +84,8 @@ jobs:
 
   pack-smoke:
     name: consumer smoke (packed tarball, ESM + CJS + SSR)
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -92,13 +120,13 @@ jobs:
   ci-required:
     name: ci-required
     if: always()
-    needs: [tokens, typecheck, unit, a11y, public-api, pack-smoke, naming, secrets]
+    needs: [changes, tokens, typecheck, unit, a11y, public-api, pack-smoke, naming, secrets]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 24 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26 }
       - name: Every needed job must have succeeded
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}

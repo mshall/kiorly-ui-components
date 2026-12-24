@@ -9,3 +9,6 @@ export { FileField, type FileFieldProps } from "./FileField";
 export { DateTimeField, type DateTimeFieldProps } from "./DateTimeField";
 export { Toaster, type ToasterProps } from "./Toaster";
 export { useStrings } from "./provider";
+export { Tabs, type TabsProps, type TabItem } from "./Tabs";
+export { Table, type TableProps, type TableColumn, type TableSort, type TableDensity } from "./Table";
+export { Combobox, type ComboboxProps, type ComboboxOption, type ComboboxOptionState } from "./Combobox";

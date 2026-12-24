@@ -8,6 +8,9 @@ permissions:
   contents: write
   id-token: write       # build-provenance attestation (D-F)
   attestations: write
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -32,4 +35,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum kiorly-ui-components-*.tgz > SHA256SUMS.txt
-          gh release create "${GITHUB_REF_NAME}" kiorly-ui-components-*.tgz kiorly-ui-components-*.cdx.json SHA256SUMS.txt --title "${GITHUB_REF_NAME}" --notes-file CHANGELOG.md --verify-tag
+          # A tag with a hyphen (v0.9.0-rc.1) is a pre-release: never "latest".
+          case "${GITHUB_REF_NAME}" in *-*) PRE="--prerelease" ;; *) PRE="" ;; esac
+          gh release create "${GITHUB_REF_NAME}" kiorly-ui-components-*.tgz kiorly-ui-components-*.cdx.json SHA256SUMS.txt --title "${GITHUB_REF_NAME}" --notes-file CHANGELOG.md --verify-tag $PRE

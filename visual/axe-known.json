@@ -1,0 +1,4 @@
+{
+  "note": "Known component defects the browser axe run found (W259). Each entry is exempt ONLY for the exact rule, node and theme listed, and the run FAILS when the defect no longer occurs, so the list can only shrink. Adding an entry needs a mailbox REQUEST to the owner of src/.",
+  "defects": []
+}

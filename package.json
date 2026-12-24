@@ -1,6 +1,6 @@
 {
   "name": "@kiorly/ui-components",
-  "version": "0.5.1",
+  "version": "0.9.0",
   "description": "Kiorly shared UI: design tokens, headless primitives and styled React components with RTL, dark and light themes and accessibility built in. No built-in copy, no network, no secrets.",
   "license": "UNLICENSED",
   "private": false,
@@ -9,7 +9,7 @@
     "**/*.css"
   ],
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.13.0"
   },
   "repository": {
     "type": "git",
@@ -147,6 +147,7 @@
         "default": "./dist/deploy.cjs"
       }
     },
+    "./review-status.json": "./dist/review-status.json",
     "./strings": {
       "import": {
         "types": "./dist/strings.d.ts",
@@ -226,20 +227,20 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "@testing-library/dom": "^10.4.1",
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "axe-core": "^4.14.1",
     "http-server": "14.1.1",
     "jsdom": "^31.3.0",
+    "preact": "^11.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2",
-    "preact": "^10.0.0"
+    "vitest": "^5.1.2"
   },
   "bin": {
     "kiorly-ui-consumer-check": "scripts/consumer-check.mjs"

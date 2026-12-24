@@ -151,3 +151,75 @@ export function validateFiles<F extends FileLike>(incoming: readonly F[], rules:
   }
   return { accepted, rejected };
 }
+
+/* ---------------------------------------------------------------- Roving focus (pure) */
+
+export interface RovingOptions {
+  /** `horizontal` uses the inline arrows (reversed when `rtl`), `vertical` uses Up and Down. */
+  orientation?: "horizontal" | "vertical";
+  rtl?: boolean;
+  /** Wrap from the last item to the first and back. Default true. */
+  loop?: boolean;
+}
+
+/**
+ * Where does focus go for this key? `current` is the focused index, `disabled[i]` marks items to skip. Returns the target index, or `null` when the key is not
+ * a navigation key for this orientation or nothing is enabled. Pure: no DOM, so a custom widget (tabs, toolbar, listbox) reuses it and it is unit tested.
+ */
+export function getRovingTarget(key: string, current: number, disabled: readonly boolean[], o: RovingOptions = {}): number | null {
+  const { orientation = "horizontal", rtl = false, loop = true } = o;
+  const n = disabled.length;
+  const enabled = (i: number) => i >= 0 && i < n && !disabled[i];
+  const first = () => { for (let i = 0; i < n; i++) if (enabled(i)) return i; return null; };
+  const last = () => { for (let i = n - 1; i >= 0; i--) if (enabled(i)) return i; return null; };
+  if (key === "Home") return first();
+  if (key === "End") return last();
+  const next = orientation === "vertical" ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
+  const prev = orientation === "vertical" ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
+  const step = key === next ? 1 : key === prev ? -1 : 0;
+  if (!step) return null;
+  for (let k = 1; k <= n; k++) {
+    let i = current + step * k;
+    if (!loop && (i < 0 || i >= n)) return null;
+    i = ((i % n) + n) % n;
+    if (enabled(i)) return i;
+  }
+  return null;
+}
+
+/* ---------------------------------------------------------------- Sorting (pure) */
+
+export type SortDirection = "ascending" | "descending";
+export type SortValue = string | number | boolean | Date | null | undefined;
+
+/**
+ * Compare two cell values. Empty values (`null`, `undefined`, empty string) sort last in BOTH directions, numbers and dates compare by value, text compares with
+ * `Intl.Collator` (locale aware, numeric aware: "item 2" before "item 10", accents folded). Mixed types fall back to text.
+ */
+export function compareSortValues(a: SortValue, b: SortValue, locale?: string): number {
+  const empty = (v: SortValue) => v === null || v === undefined || v === "";
+  if (empty(a) || empty(b)) return empty(a) ? (empty(b) ? 0 : 1) : -1;
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
+  if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
+  return new Intl.Collator(locale, { numeric: true, sensitivity: "base" }).compare(String(a), String(b));
+}
+
+/** A new array sorted by `getValue`, stable (equal rows keep their order), empty values last in both directions. The input is never mutated. */
+export function sortRows<T>(rows: readonly T[], getValue: (row: T) => SortValue, direction: SortDirection, locale?: string): T[] {
+  const sign = direction === "descending" ? -1 : 1;
+  const collator = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
+  const empty = (v: SortValue) => v === null || v === undefined || v === "";
+  return rows
+    .map((row, index) => ({ row, index, v: getValue(row) }))
+    .sort((x, y) => {
+      if (empty(x.v) || empty(y.v)) return empty(x.v) ? (empty(y.v) ? x.index - y.index : 1) : -1;
+      let c: number;
+      if (typeof x.v === "number" && typeof y.v === "number") c = x.v - y.v;
+      else if (x.v instanceof Date && y.v instanceof Date) c = x.v.getTime() - y.v.getTime();
+      else if (typeof x.v === "boolean" && typeof y.v === "boolean") c = Number(x.v) - Number(y.v);
+      else c = collator.compare(String(x.v), String(y.v));
+      return c === 0 ? x.index - y.index : c * sign;
+    })
+    .map((x) => x.row);
+}
