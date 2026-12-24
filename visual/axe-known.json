@@ -1,12 +1,4 @@
 {
   "note": "Known component defects the browser axe run found (W259). Each entry is exempt ONLY for the exact rule, node and theme listed, and the run FAILS when the defect no longer occurs, so the list can only shrink. Adding an entry needs a mailbox REQUEST to the owner of src/.",
-  "defects": [
-    {
-      "id": "color-contrast",
-      "node": ".kui-state__detail",
-      "themes": ["light"],
-      "found": "2026-12-25",
-      "detail": "ErrorState request-id text uses --kx-text-muted (rgb 95,111,134) on the error-soft surface (rgb 254,226,226): below 4.5:1. Fix in src/styles/components.css (use --kx-text on the error surface), then delete this entry."
-    }
-  ]
+  "defects": []
 }
