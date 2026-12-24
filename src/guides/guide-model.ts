@@ -74,3 +74,93 @@ export function inlineSegments(text: string): InlineSegment[] {
 export function isGuideUnreviewed(block: GuideLocaleBlock): boolean {
   return block.status !== "REVIEWED" && block.status !== "NATIVE_REVIEWED";
 }
+
+/** One condition token of a step: `perm:dental.billing.view`, `flag:x`, `state:minor=true`, `!perm:x` (negated), or free text (`kind` "text"). */
+export interface GuideConditionAtom {
+  /** The token without the leading `!`, value included (`state:minor=true`): the first dictionary key tried. */
+  token: string;
+  /** Value-less token (`state:minor`): the second dictionary key tried. For free text equal to `token`. */
+  base: string;
+  kind: string;
+  name: string;
+  value?: string;
+  negated: boolean;
+}
+/** A term of the condition: all terms must hold (AND); inside a term any alternative may hold (`any(a | b)`). */
+export interface GuideConditionTerm { alternatives: GuideConditionAtom[] }
+
+function splitTop(text: string, isSep: (rest: string) => number): string[] {
+  const out: string[] = [];
+  let depth = 0, from = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if (ch === "(") depth++;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    else if (depth === 0) {
+      const n = isSep(text.slice(i));
+      if (n > 0) { out.push(text.slice(from, i)); i += n - 1; from = i + 1; }
+    }
+  }
+  out.push(text.slice(from));
+  return out.map((x) => x.trim()).filter(Boolean);
+}
+function atomOf(raw: string): GuideConditionAtom {
+  const negated = raw.startsWith("!");
+  const token = (negated ? raw.slice(1) : raw).trim();
+  const m = /^([a-z][a-z0-9_-]*):(.+)$/i.exec(token);
+  if (!m) return { token, base: token, kind: "text", name: token, negated };
+  const eq = m[2]!.indexOf("=");
+  const name = (eq < 0 ? m[2]! : m[2]!.slice(0, eq)).trim();
+  const value = eq < 0 ? undefined : m[2]!.slice(eq + 1).trim();
+  return { token, base: `${m[1]!.toLowerCase()}:${name}`, kind: m[1]!.toLowerCase(), name, ...(value !== undefined ? { value } : {}), negated };
+}
+
+/** Parses a step condition (`perm:a AND !flag:b AND any(perm:c | perm:d)`) into terms. Text that is not a token list becomes one free-text atom. Pure, no copy. */
+export function parseGuideCondition(when: string): GuideConditionTerm[] {
+  return splitTop(when, (r) => (/^\s+AND\s+/i.exec(r)?.[0].length ?? 0)).map((t) => {
+    const any = /^any\((.*)\)$/i.exec(t);
+    return { alternatives: (any ? splitTop(any[1]!, (r) => (r[0] === "|" ? 1 : 0)) : [t]).map(atomOf) };
+  });
+}
+
+/** Distinct condition tokens (`token`, value included) used by a step condition: for build-time checks that every token has a label. */
+export function guideConditionTokens(when: string): string[] {
+  return [...new Set(parseGuideCondition(when).flatMap((t) => t.alternatives).filter((a) => a.kind !== "text").map((a) => a.token))];
+}
+
+/** Product-supplied wording for step conditions. The library ships none. */
+export interface GuideConditionLabels {
+  /** Label per token: `perm:dental.billing.view`, `state:minor=true`; a value-less key (`state:minor`) is the fallback for any value. */
+  labels: Readonly<Record<string, string>>;
+  and: string;
+  or: string;
+  /** Negation in the product's grammar ("not: X", "sans X"). */
+  not: (label: string) => string;
+  /** Wording for a token with no label. Default: the raw token, so a missing label is visible and never guessed. */
+  unknown?: (atom: GuideConditionAtom) => string;
+}
+
+/** The readable condition: tokens replaced by the product's labels, joined with its words. Free-text conditions are returned as written. */
+export function describeGuideCondition(when: string, c: GuideConditionLabels): string {
+  const label = (a: GuideConditionAtom): string => {
+    const found = a.kind === "text" ? a.token : (c.labels[a.token] ?? c.labels[a.base] ?? (c.unknown ? c.unknown(a) : a.token));
+    return a.negated ? c.not(found) : found;
+  };
+  const terms = parseGuideCondition(when);
+  return terms
+    .map((t) => {
+      const text = t.alternatives.map(label).join(` ${c.or} `);
+      return t.alternatives.length > 1 && terms.length > 1 ? `(${text})` : text;
+    })
+    .join(` ${c.and} `);
+}
+
+/** Tokens used by the guides' step conditions that `labels` does not cover (neither the full token nor the value-less key). Sorted, distinct. */
+export function missingGuideConditionLabels(guides: readonly Guide[], labels: Readonly<Record<string, string>>): string[] {
+  const missing = new Set<string>();
+  for (const g of guides) for (const b of Object.values(g.locales)) for (const s of b?.steps ?? []) {
+    if (!s.when) continue;
+    for (const a of parseGuideCondition(s.when).flatMap((t) => t.alternatives)) if (a.kind !== "text" && labels[a.token] === undefined && labels[a.base] === undefined) missing.add(a.token);
+  }
+  return [...missing].sort();
+}
