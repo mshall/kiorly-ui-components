@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { runAxe } from "./lib/axe";
 import { closeDialog } from "./lib/dialog";
+import { SECTIONS } from "./lib/sections";
 import known from "./axe-known.json" with { type: "json" };
 
 // The gallery is a harness, not a page: page-level rules (one main landmark, one h1, content inside landmarks) do not apply to it.
@@ -33,6 +34,19 @@ for (const dir of ["ltr", "rtl"]) {
       expect((await runAxe(page, "dialog")).filter((v: V) => !HARNESS_RULES.has(v.id))).toEqual([]);
     });
   }
+}
+
+// Every screenshotted section is part of the page run above: it must be present, rendered and not hidden, otherwise a section could silently drop out of the axe check.
+for (const id of SECTIONS) {
+  test(`axe page run covers section ${id}`, async ({ page }) => {
+    await page.goto("http://localhost:4173/?dir=ltr&theme=light");
+    await page.locator(`#${id}`).waitFor();
+    await closeDialog(page);
+    const box = await page.locator(`#${id}`).boundingBox();
+    expect(box && box.width > 0 && box.height > 0, `section #${id} has no rendered box`).toBe(true);
+    const nodes = await page.evaluate((i) => document.querySelectorAll(`#${i} *`).length, id);
+    expect(nodes).toBeGreaterThan(0);
+  });
 }
 
 // The check must not be vacuous: a seeded low-contrast element and a 10 px target have to be reported.

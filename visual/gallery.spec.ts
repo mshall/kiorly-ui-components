@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { closeDialog, openDialog } from "./lib/dialog";
+import { SECTIONS } from "./lib/sections";
 
-const sections = ["buttons", "pills", "states", "fields", "slots", "signin"];
+const sections = SECTIONS;
 for (const dir of ["ltr", "rtl"]) {
   for (const theme of ["light", "dark"]) {
     test.describe(`${dir} ${theme}`, () => {
