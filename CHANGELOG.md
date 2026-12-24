@@ -2,6 +2,12 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## 0.8.0 (2026-12-25)
+### Added
+- `/react`: `Table` (native `<table>` with caption, `scope`d headers and an optional `<th scope="row">` column; sortable header buttons with `aria-sort` on the active column, client sort (locale- and numeric-aware, empty last) or `sortMode="manual"`; optional row selection with named checkboxes or radios and a select-all with indeterminate state; sticky header; `density` compact / comfortable / spacious with `--kui-table-cell-padding-*`; `empty`, `error`, `loading` slots; `rowProps`, `classNames`). Component name `Table` for registry defaults.
+- `/react` `Table` windowing extension point: `virtual={{ rowCount, offset, paddingStart, paddingEnd }}` sets `aria-rowcount`, `aria-rowindex` and spacer rows. No virtualization ships.
+- `/headless`: `sortRows`, `compareSortValues` (pure, stable, non-mutating) and the types `SortDirection`, `SortValue`.
+
 ## 0.7.0 (2026-12-25)
 ### Added
 - `/react`: `Tabs` (WAI-ARIA tabs: `tablist` / `tab` / `tabpanel`, roving tabindex, arrow keys that follow `dir`, Home and End, automatic or manual activation, horizontal or vertical, disabled tabs skipped, `keepMounted`, slots `startIcon` / `endAddon`, `classNames`). Caller-supplied wording only. Component name `Tabs` for registry defaults.
