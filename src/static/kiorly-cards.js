@@ -1,6 +1,7 @@
 // Kiorly card kit, framework-free helpers (Radiology, Dental, static pages). Styles: cards.css. No dependencies, no inline script needed.
 export const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const easeOutCubic = (t) => 1 - (1 - t) ** 3;
+// numerals-ok: standalone static asset with no imports; en-US Latin digits by design, products pass their own `format`
 const plain = (n) => new Intl.NumberFormat("en-US").format(n);
 
 /** Counts `el` from `from` to `to`. Reduced motion, no rAF, hidden tab or equal values: the final text at once. Returns a cancel function. */

@@ -24,7 +24,8 @@
     "CHANGELOG.md",
     "README.md",
     "docs",
-    "scripts/prepare.mjs"
+    "scripts/prepare.mjs",
+    "scripts/numerals-guard.mjs"
   ],
   "exports": {
     ".": {
@@ -55,6 +56,26 @@
       "require": {
         "types": "./dist/i18n.d.cts",
         "default": "./dist/i18n.cjs"
+      }
+    },
+    "./format": {
+      "import": {
+        "types": "./dist/format.d.ts",
+        "default": "./dist/format.js"
+      },
+      "require": {
+        "types": "./dist/format.d.cts",
+        "default": "./dist/format.cjs"
+      }
+    },
+    "./format-native": {
+      "import": {
+        "types": "./dist/format-native.d.ts",
+        "default": "./dist/format-native.js"
+      },
+      "require": {
+        "types": "./dist/format-native.d.cts",
+        "default": "./dist/format-native.cjs"
       }
     },
     "./headless": {
@@ -233,7 +254,8 @@
     "pack:smoke": "node scripts/pack-smoke.mjs",
     "consumer-check": "node scripts/consumer-check.mjs",
     "gallery:build": "npm run build && node scripts/build-gallery.mjs",
-    "visual": "npm run gallery:build && playwright test"
+    "visual": "npm run gallery:build && playwright test",
+    "numerals": "node scripts/numerals-guard.mjs --root . --baseline scripts/numerals-baseline.json --exclude src/format/ --exclude src/i18n/ --exclude scripts/ --exclude gallery/ --exclude visual/"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
@@ -253,6 +275,7 @@
     "vitest": "^5.1.2"
   },
   "bin": {
-    "kiorly-ui-consumer-check": "scripts/consumer-check.mjs"
+    "kiorly-ui-consumer-check": "scripts/consumer-check.mjs",
+    "kiorly-ui-numerals-guard": "scripts/numerals-guard.mjs"
   }
 }
