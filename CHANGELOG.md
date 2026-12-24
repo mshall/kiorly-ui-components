@@ -2,6 +2,11 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## Unreleased
+### Added
+- Token `--kx-font-latin` (Tailwind key `kx-latin`): the single Latin typeface token (Jost first, same stack as before). `--kx-font` is now `var(--kx-font-latin)`; the computed value is byte-identical, so no visual change. `--kx-font-ar` and the RTL switch are untouched. Founder decision D-X. Rollback: revert `typography.stack` in `tokens/tokens.json`.
+- `docs/FONTS.md`: Jost licence record (SIL OFL 1.1), self-host WOFF2 subset recipe, `font-display` and preload policy, clinical readability notes (tabular figures, confusable glyphs, x-height), mobile adapter. No font files are added to this repository.
+
 ## 0.9.0 (2026-12-25)
 ### Added
 - `/react`: `Combobox`, a searchable single choice next to `SelectField` (WAI-ARIA editable combobox with a listbox popup: `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`; Down, Up, Enter, Escape, Alt+Down; disabled options skipped; groups; accent- and Arabic-mark-insensitive default filter or your own `filter`; async options through `filter={false}`, `onInputChange`, `loading`; clear button, empty state and result announcements with caller wording; never reacts to keys during IME composition; `name` posts the value in a form; `renderOption` slot and `classNames`). Component name `Combobox` for registry defaults. No dependency.
