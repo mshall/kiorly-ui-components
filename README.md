@@ -8,7 +8,7 @@ Anything needed in more than one place is written **once here** and consumed by 
 ## Principles
 - **Extensible by design:** small stable core, documented extension points, additive changes. A product that needs more flexibility extends through an extension point; it never forks or copies. See [docs/EXTENDING.md](docs/EXTENDING.md).
 - **Scalable:** semver (breaking change = major), changelog, deprecation window for removals inside the package API, public API limited to the exports map. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- **Quality gates in CI (free Actions):** typecheck, unit tests, axe in LTR/RTL and light/dark plus token contrast, public-API snapshot, naming gate (Kiorly names only), gitleaks, packed-tarball smoke test, no duplicate of any file in a consumer, one required check `ci-required`.
+- **Quality gates in CI (free Actions):** typecheck, unit tests, axe in LTR/RTL and light/dark plus token contrast, public-API snapshot, naming gate (Kiorly names only), gitleaks, packed-tarball smoke test, no duplicate of any file in a consumer, one required check `ci-required`. A pull request that changes only `*.md` or `docs/` skips the six build and test gates (change detection; `naming` and `gitleaks` still run, pushes to main always run everything).
 - **Public repository:** no secrets, no real data, no licensed third-party assets (licensed templates live in the private kiorly-premium-components repo), no private findings.
 
 Scope: design tokens, components, patterns used in more than one place. Marketing effects based on licensed templates stay in the private kiorly-premium-components repo and build on the tokens published here.
