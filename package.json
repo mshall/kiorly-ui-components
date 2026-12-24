@@ -226,9 +226,9 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "@testing-library/dom": "^10.4.1",
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^24.0.0",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "axe-core": "^4.14.1",
@@ -239,7 +239,7 @@
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
-    "preact": "^10.0.0"
+    "preact": "^10.29.8"
   },
   "bin": {
     "kiorly-ui-consumer-check": "scripts/consumer-check.mjs"
