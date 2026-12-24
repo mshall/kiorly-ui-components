@@ -2,8 +2,10 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
-## 0.9.0-rc.1 (2026-12-26, pre-release)
-Release candidate of 0.9.0. It is the first tag since 0.5.1 and therefore carries everything listed under 0.6.0 to 0.9.0 plus the accessibility fixes below. Nothing is added after the candidate except fixes found while a product adopts it. Stable `0.9.0` is the same code with the version line changed.
+## 0.9.0 (2026-12-26)
+Stable release. The code is identical to the pre-release `v0.9.0-rc.1` (commit `3601fd2e05fd099703795be0ffd9dce14cdd6815`); only the version line and this heading changed. The candidate was adopted in Lab (tokens, PR 71) before this tag.
+
+This is the first tag since 0.5.1, so it carries everything listed under 0.6.0 to 0.9.0 plus the accessibility fixes below.
 ### Added
 - Token `--kx-font-latin` (Tailwind key `kx-latin`): the single Latin typeface token (Jost first, same stack as before). `--kx-font` is now `var(--kx-font-latin)`; the computed value is byte-identical, so no visual change. `--kx-font-ar` and the RTL switch are untouched. Founder decision D-X. Rollback: revert `typography.stack` in `tokens/tokens.json`.
 - `docs/FONTS.md`: Jost licence record (SIL OFL 1.1), self-host WOFF2 subset recipe, `font-display` and preload policy, clinical readability notes (tabular figures, confusable glyphs, x-height), mobile adapter. No font files are added to this repository.
@@ -15,7 +17,7 @@ Release candidate of 0.9.0. It is the first tag since 0.5.1 and therefore carrie
 ### Breaking
 - None since 0.5.1 beyond what each 0.x entry below lists (all additive).
 
-## 0.9.0 (2026-12-25)
+## 0.9.0 development entry: Combobox (2026-12-25)
 ### Added
 - `/react`: `Combobox`, a searchable single choice next to `SelectField` (WAI-ARIA editable combobox with a listbox popup: `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`; Down, Up, Enter, Escape, Alt+Down; disabled options skipped; groups; accent- and Arabic-mark-insensitive default filter or your own `filter`; async options through `filter={false}`, `onInputChange`, `loading`; clear button, empty state and result announcements with caller wording; never reacts to keys during IME composition; `name` posts the value in a form; `renderOption` slot and `classNames`). Component name `Combobox` for registry defaults. No dependency.
 
