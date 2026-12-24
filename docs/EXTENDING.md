@@ -125,6 +125,10 @@ Layout and look overrides use the `--kui-*` points above. To change a brand-wide
 - `AppShell` gives the landmarks and skip link; the product supplies the navigation, header and the rail state (`useRail` from `/shell` persists it).
 - Static pages: link `static/kiorly-tokens.css`, `kiorly-ui.css`, `kiorly-cards.css`, `kiorly-paper.css` and `kiorly-shell.css`, and load `kiorly-cards.js` / `kiorly-shell.js` as module scripts (no inline script, CSP safe). No build step is required on the consumer side.
 
+## 6c. Primitives added in 0.7.0 and later
+
+- `Tabs` takes `items` (`id`, `label`, `panel`, `disabled`, `startIcon`, `endAddon`) and the accessible name of the list (`label`). Extension points: `classNames` (`root`, `list`, `tab`, `panel`), `className`, the item slots, `activation="manual"` for tabs that load data, `keepMounted` to keep drafts alive, `orientation="vertical"`, `--kui-tabs-indicator` for the selected colour, and the registry default name `Tabs`. For a different look build on `getRovingTarget` from `/headless` (pure: key, current index, disabled flags, orientation, rtl) instead of copying the component. Tab order follows the DOM; arrow keys follow `dir` (prop, provider, then the document).
+
 ## 11. Shared wording (string packs) and the override order
 
 Wording that is identical in every product lives ONCE in `src/strings/packs.ts` (English and Arabic; French and Spanish are opt-in, see section 11a; keys such as `common.close`, `status.PAID`, `signIn.error.RATE_LIMITED`, `deploy.title`, `file.error.tooLarge`). Components read it through `useStrings()`; the language comes from `KiorlyUIProvider lang`, else the document `lang`, else English. A language without a pack falls back to English per key; add one with `registerStringPack("fr", {...})`.
