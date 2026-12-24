@@ -41,6 +41,7 @@ export const PAIRS = [
   ["danger", "danger-soft", 4.5, "pill danger, error text"],
   ["text", "danger-soft", 4.5, "ErrorState body"],
   ["input", "surface", 3, "field border (non-text)"],
+  ["link", "surface", 4.5, "GuideViewer deep link"],
   ["focus", "surface", 3, "focus ring (non-text)"],
   ["focus", "bg", 3, "focus ring on page (non-text)"],
   ["danger", "surface", 4.5, "field error text"],

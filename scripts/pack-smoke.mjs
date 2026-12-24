@@ -28,6 +28,7 @@ import * as patterns from "@kiorly/ui-components/patterns";
 import * as cards from "@kiorly/ui-components/cards";
 import * as shell from "@kiorly/ui-components/shell";
 import * as dashboard from "@kiorly/ui-components/dashboard";
+import * as guides from "@kiorly/ui-components/guides";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { Button, StatusPill, TextField } from "@kiorly/ui-components/react";
@@ -41,6 +42,7 @@ must(typeof headless.useField === "function" && typeof ext.createRegistry === "f
 must(tokens.theme.light.primary === "#3730A3", "tokens");
 must(typeof patterns.SlotPicker === "function" && typeof patterns.SignInShell === "function" && typeof patterns.AppShell === "function", "patterns");
 must(typeof cards.Card === "function" && typeof shell.filterCommands === "function" && typeof dashboard.Dashboard === "function", "cards/shell/dashboard");
+must(typeof guides.GuideViewer === "function" && guides.safeDeepLink("//x") === null && guides.toGuideLocale("fr-CA") === "fr", "guides");
 const html = renderToString(createElement("div", null, createElement(Button, { variant: "danger" }, "Del"), createElement(StatusPill, { tone: "success" }, "OK"), createElement(TextField, { label: "N" })));
 must(renderToString(createElement(patterns.AppShell, { skipLabel: "s", railLabel: "r", rail: "n" }, "m")).includes("kui-shell"), "ssr shell");
 must(html.includes("kui-button") && html.includes("data-tone=\\"success\\"") && html.includes("<label"), "ssr render");

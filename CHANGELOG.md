@@ -13,6 +13,10 @@ Semver. While the version is 0.x a MINOR may contain a breaking change, and ever
 ### Breaking
 - None. Additive; `/i18n` (`installWesternDigits`, `toWesternDigits`) is unchanged.
 
+## 0.9.0-rc.2 (2026-12-26, pre-release)
+### Added
+- `/guides`: `GuideViewer` (role-filtered by personas, searchable, per-guide RTL, English fallback badge, draft badge, in-app deep links only) and the framework-free model (`guidesForPersonas`, `guideBlockFor`, `searchGuides`, `safeDeepLink`, `inlineSegments`, `toGuideLocale`, `isRtlGuideLocale`, `isGuideUnreviewed`). Moved from the Clinic Help Centre (KFB_VISUAL_GUIDES). No built-in copy: labels, personas, locale and link rendering (`renderLink`, for the product router) are props. Registry name `GuideViewer`; CSS `.kui-guides*`; contrast pair `link` on `surface`.
+
 ## 0.9.0-rc.1 (2026-12-26, pre-release)
 Release candidate of 0.9.0. It is the first tag since 0.5.1 and therefore carries everything listed under 0.6.0 to 0.9.0 plus the accessibility fixes below. Nothing is added after the candidate except fixes found while a product adopts it. Stable `0.9.0` is the same code with the version line changed.
 ### Added

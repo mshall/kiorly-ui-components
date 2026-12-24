@@ -19,6 +19,7 @@ export default defineConfig({
     "brand-preact": "src/entries/brand-preact.ts",
     charts: "src/entries/charts.ts",
     deploy: "src/entries/deploy.ts",
+    guides: "src/entries/guides.ts",
     strings: "src/entries/strings.ts",
   },
   format: ["esm", "cjs"],
