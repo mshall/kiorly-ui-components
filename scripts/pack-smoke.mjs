@@ -44,6 +44,10 @@ must(html.includes("kui-button") && html.includes("data-tone=\\"success\\"") && 
 const require = createRequire(import.meta.url);
 for (const css of ["tokens.css", "styles.css", "shadcn-bridge.css", "cards.css", "paper.css", "shell.css", "static/kiorly-ui.css", "static/kiorly-cards.js", "static/kiorly-shell.js"]) must(readFileSync(require.resolve("@kiorly/ui-components/" + css), "utf8").length > 100, css);
 must(typeof require("@kiorly/ui-components/tailwind-preset").theme === "object", "tailwind preset");
+const man = JSON.parse(readFileSync(require.resolve("@kiorly/ui-components/review-status.json"), "utf8"));
+must(man.entries.length > 0 && man.entries.every((e) => e.status === "UNREVIEWED" && e.reviewer === "PENDING_ASSIGNMENT"), "review manifest");
+const strs = await import("@kiorly/ui-components/strings");
+must(strs.createTranslate("fr")("common.close") === "Close" && strs.optInPack("fr")["common.close"] === "Fermer", "fr opt-in");
 const cjs = require("@kiorly/ui-components/react");
 must(typeof cjs.Button === "object" || typeof cjs.Button === "function", "cjs react");
 console.log("pack smoke ok");

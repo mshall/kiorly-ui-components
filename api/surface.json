@@ -17,6 +17,7 @@
     "./paper.css",
     "./patterns",
     "./react",
+    "./review-status.json",
     "./shadcn-bridge.css",
     "./shell",
     "./shell.css",
@@ -181,9 +182,15 @@
     ],
     "./strings": [
       "createTranslate",
+      "optInLocale",
+      "optInLocales",
+      "optInPack",
       "registerStringPack",
+      "reviewManifest",
+      "reviewStatusOf",
       "sharedStringKeys",
-      "sharedStrings"
+      "sharedStrings",
+      "shippablePack"
     ],
     "./extensions": [
       "BUILT_IN_VARIANTS",

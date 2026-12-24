@@ -28,3 +28,6 @@ export function createTranslate(lang: string, ...layers: Array<StringMap | undef
     return vars ? raw.replace(/\{(\w+)\}/g, (_, n: string) => String(vars[n] ?? `{${n}}`)) : raw;
   };
 }
+
+// Opt-in French and Spanish packs and their review manifest (W220). NOT in the default PACKS: a consumer opts in with `optInLocale`.
+export { optInLocale, optInLocales, optInPack, reviewManifest, reviewStatusOf, shippablePack, type ReviewEntry, type ReviewStatus } from "./review";

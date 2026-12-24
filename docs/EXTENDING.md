@@ -127,7 +127,7 @@ Layout and look overrides use the `--kui-*` points above. To change a brand-wide
 
 ## 11. Shared wording (string packs) and the override order
 
-Wording that is identical in every product lives ONCE in `src/strings/packs.ts` (English and Arabic, keys such as `common.close`, `status.PAID`, `signIn.error.RATE_LIMITED`, `deploy.title`, `file.error.tooLarge`). Components read it through `useStrings()`; the language comes from `KiorlyUIProvider lang`, else the document `lang`, else English. A language without a pack falls back to English per key; add one with `registerStringPack("fr", {...})`.
+Wording that is identical in every product lives ONCE in `src/strings/packs.ts` (English and Arabic; French and Spanish are opt-in, see section 11a; keys such as `common.close`, `status.PAID`, `signIn.error.RATE_LIMITED`, `deploy.title`, `file.error.tooLarge`). Components read it through `useStrings()`; the language comes from `KiorlyUIProvider lang`, else the document `lang`, else English. A language without a pack falls back to English per key; add one with `registerStringPack("fr", {...})`.
 
 Override order, later wins:
 1. shared pack for the language (English fills any gap)
@@ -141,6 +141,21 @@ Rules:
 - Keys are public API. Add freely; renaming or removing is a MAJOR change. A test requires Arabic to cover exactly the English keys.
 - Products must not re-declare a shared key with identical text: `scripts/consumer-check.mjs` fails on a locale file (`en.json`, `ar.json`) that does. Different text is an override and is allowed (prefer the provider `strings` map so the intent is explicit).
 - Interpolation uses `{name}` placeholders.
+
+## 11a. French and Spanish (opt-in, UNREVIEWED)
+
+`fr` and `es` packs exist with exactly the English keys, but they are NOT in the default packs: a product that does nothing sees English for those languages, as before. Direction stays LTR; Arabic, RTL, Western digits, clinical left/right and imaging orientation are untouched. The packs have no plural keys (a future plural key must be added to en, ar, fr and es together; the parity test fails otherwise).
+
+Opt in (once, at app start, before rendering):
+1. Upgrade to `@kiorly/ui-components` 0.6.0 or later.
+2. `import { optInLocale } from "@kiorly/ui-components/strings"; optInLocale("fr", { allowUnreviewed: true });` (same for `"es"`). Without `allowUnreviewed` nothing is registered, because no key is `APPROVED` yet. Setting the flag is the product's recorded decision to show unreviewed machine drafts; keep that in the product's own review notes.
+3. Set `lang="fr"` or `"es"` on `KiorlyUIProvider` (or the document `lang`). Overrides (plugin, provider, component `strings`) work as in section 11.
+
+How to consume the manifest (`review-status.json`, importable as `@kiorly/ui-components/review-status.json`, or `reviewManifest`):
+- Each entry is `{ locale, group, status, reviewer, gated, translation, keys }`. `status` is `UNREVIEWED` or `APPROVED`; `reviewer` is `PENDING_ASSIGNMENT` until a named human is recorded; `translation` is `MACHINE_DRAFT` or `EN_FALLBACK`.
+- `gated: true` groups (sign-in security errors, the identity-verification hint, the unsaved-changes warning) carry clinical, security or legal meaning. Their fr and es text is the English text, and `shippablePack` and `optInLocale` never include them. They stay that way until a native speaker AND the relevant professional have reviewed a translation; the reviewer then updates the pack, the manifest status and the tests together in one PR. Never ship a gated key as a translation without that record.
+- `reviewStatusOf("fr", "common.save")` answers per key; `shippablePack("fr", { allowUnreviewed })` returns what may be shown. A product CI step can fail a release when a screen for a regulated flow uses a key whose status is not `APPROVED`.
+- Wording that is clinical, consent or legal for a product's own domain stays in that product's locale files with its own review; this pack covers only neutral shared UI words.
 
 ## 7. Right to left, Arabic and numerals (required of every extension)
 

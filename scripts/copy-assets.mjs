@@ -15,6 +15,7 @@ for (const f of readdirSync("src/static")) copyFileSync(`src/static/${f}`, `dist
 copyFileSync("src/styles/components.css", "dist/static/kiorly-ui.css");
 // styles.css = layer declaration + component CSS (tokens.css stays separate: import it once per app, before styles.css).
 writeFileSync("dist/styles.css", readFileSync("src/styles/components.css", "utf8"));
+copyFileSync("src/strings/review-status.json", "dist/review-status.json");
 console.log("assets copied");
 
 // Shared wording as JSON (for the consumer duplicate-key check): { en: {key: text}, ar: {...} }
