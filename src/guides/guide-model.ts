@@ -6,7 +6,7 @@
 export type GuideLocale = "ar" | "en" | "fr" | "es";
 export const GUIDE_LOCALES: readonly GuideLocale[] = ["ar", "en", "fr", "es"];
 
-export interface GuideStep { id: string; text: string; shot?: string | null }
+export interface GuideStep { id: string; text: string; shot?: string | null; /** Condition text for a step that applies only in some situations (permission, switch, state). */ when?: string }
 export interface GuideLocaleBlock { title: string; status: string; needsNativeReview?: boolean; steps: GuideStep[] }
 export interface Guide {
   guideId: string;

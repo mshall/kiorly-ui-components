@@ -2,6 +2,10 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## 0.9.0-rc.3 (2026-12-26, pre-release)
+### Added
+- `/guides`: `parseGuideMarkdown`, `mergeGuideArticles`, `guidesFromMarkdown`, `splitFrontMatter` turn the KFB markdown articles (YAML front matter, numbered Steps section, any of ar/en/fr/es) into the viewer model; checked against the real articles of lab, pharmacy, dental, radiology, account and business-mobile. `GuideStep.when` (step condition) and the optional `labels.appliesWhen` of `GuideViewer`.
+
 ## 0.9.0-rc.2 (2026-12-26, pre-release)
 ### Added
 - `/guides`: `GuideViewer` (role-filtered by personas, searchable, per-guide RTL, English fallback badge, draft badge, in-app deep links only) and the framework-free model (`guidesForPersonas`, `guideBlockFor`, `searchGuides`, `safeDeepLink`, `inlineSegments`, `toGuideLocale`, `isRtlGuideLocale`, `isGuideUnreviewed`). Moved from the Clinic Help Centre (KFB_VISUAL_GUIDES). No built-in copy: labels, personas, locale and link rendering (`renderLink`, for the product router) are props. Registry name `GuideViewer`; CSS `.kui-guides*`; contrast pair `link` on `surface`.
