@@ -5,6 +5,7 @@ import { Button, Dialog, EmptyState, ErrorState, LoadingState, PhoneField, Selec
 import { createToastStore } from "../../src/toast/store";
 import { BarChart, Donut, LineChart, Sparkline } from "../../src/charts/Charts";
 import { AppShell, SignInShell, SlotPicker } from "../../src/patterns";
+import { GuideViewer } from "../../src/guides";
 
 /** Run axe over every component in LTR+light, RTL+dark and RTL+light. Colour contrast is checked separately on the tokens (scripts/check-contrast.mjs). */
 async function violations(node: HTMLElement) {
@@ -39,6 +40,7 @@ const Gallery = () => (
     <Tabs label="Sections" items={[{ id: "a", label: "Overview", panel: <p>A</p> }, { id: "b", label: "Notes", panel: <p>B</p>, disabled: true }]} />
     <Table caption="Patients" columns={[{ id: "n", header: "Name", rowHeader: true, sortable: true, sortValue: (r: { n: string }) => r.n, cell: (r) => r.n }]} rows={[{ n: "Mona" }, { n: "Adam" }]} getRowId={(r) => r.n} selection="multiple" selectAllLabel="Select all" selectRowLabel={(r) => `Select ${r.n}`} />
     <Combobox label="Town" clearLabel="Clear" defaultValue="a" options={[{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }]} />
+    <GuideViewer guides={[{ guideId: "g.one", module: "m", personas: ["a"], deepLink: "/x", locales: { en: { title: "Guide one", status: "DRAFT", steps: [{ id: "s1", text: "Open **Board**" }] } } }]} locale="ar" labels={{ search: "Search guides", draft: "Draft", fallback: "English", needsFeature: "Feature", open: "Open", results: (n) => `${n} guides` }} />
     <SlotPicker label="Pick a time" groups={[{ id: "d", label: "Mon", slots: [{ id: "a", label: "09:00" }, { id: "b", label: "09:30", disabled: true }] }]} />
     <SignInShell labels={{ passport: "Passport", or: "or", passwordHeading: "Password sign-in", email: "E-mail", password: "Password", submit: "Sign in", submitting: "Signing in", unavailable: "n/a", show: "Show", hide: "Hide", loading: "Loading" }} passport={{ available: true, onStart: () => {} }} local={{ enabled: true, onSubmit: async () => {} }} />
     <Dialog open={false} onOpenChange={() => {}} title="Dialog title" closeLabel="Close">content</Dialog>

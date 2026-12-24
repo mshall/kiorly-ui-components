@@ -3,10 +3,11 @@
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
 ## 0.9.0 (2026-12-26)
-Stable release. The code is identical to the pre-release `v0.9.0-rc.1` (commit `3601fd2e05fd099703795be0ffd9dce14cdd6815`); only the version line and this heading changed. The candidate was adopted in Lab (tokens, PR 71) before this tag.
+Stable release. The code is identical to the pre-release `v0.9.0-rc.2` (commit `61eaf1c613c903ccf53805f41005d84c22a8d93d`, which is `v0.9.0-rc.1` at `3601fd2e05fd099703795be0ffd9dce14cdd6815` plus `GuideViewer`); only the version line and this heading changed. `rc.1` was adopted in Lab (tokens, Lab PR 71) with axe, RTL and pixel evidence; the `rc.2` addition is a new entry and scoped CSS classes, with no token or existing rule change.
 
 This is the first tag since 0.5.1, so it carries everything listed under 0.6.0 to 0.9.0 plus the accessibility fixes below.
 ### Added
+- `/guides`: `GuideViewer` (role-filtered by personas, searchable, per-guide RTL, English fallback badge, draft badge, in-app deep links only) and the framework-free model (`guidesForPersonas`, `guideBlockFor`, `searchGuides`, `safeDeepLink`, `inlineSegments`, `toGuideLocale`, `isRtlGuideLocale`, `isGuideUnreviewed`). Moved from the Clinic Help Centre (KFB_VISUAL_GUIDES). No built-in copy: labels, personas, locale and link rendering (`renderLink`, for the product router) are props. Registry name `GuideViewer`; CSS `.kui-guides*`; contrast pair `link` on `surface`.
 - Token `--kx-font-latin` (Tailwind key `kx-latin`): the single Latin typeface token (Jost first, same stack as before). `--kx-font` is now `var(--kx-font-latin)`; the computed value is byte-identical, so no visual change. `--kx-font-ar` and the RTL switch are untouched. Founder decision D-X. Rollback: revert `typography.stack` in `tokens/tokens.json`.
 - `docs/FONTS.md`: Jost licence record (SIL OFL 1.1), self-host WOFF2 subset recipe, `font-display` and preload policy, clinical readability notes (tabular figures, confusable glyphs, x-height), mobile adapter. No font files are added to this repository.
 ### Fixed (accessibility, no API change)

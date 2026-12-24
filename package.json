@@ -137,6 +137,16 @@
         "default": "./dist/brand.cjs"
       }
     },
+    "./guides": {
+      "import": {
+        "types": "./dist/guides.d.ts",
+        "default": "./dist/guides.js"
+      },
+      "require": {
+        "types": "./dist/guides.d.cts",
+        "default": "./dist/guides.cjs"
+      }
+    },
     "./deploy": {
       "import": {
         "types": "./dist/deploy.d.ts",
