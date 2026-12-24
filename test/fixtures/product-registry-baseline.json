@@ -1,0 +1,48 @@
+{
+  "note": "sha256 of each existing product entry and generated file as of main a7e46a2, before the new product pair was registered. Tests prove these never change.",
+  "registryProducts": {
+    "core": "806a1b930ecec22ccbd136991bb491adb1a3e460c0f628bf964ad80dc87147a3",
+    "business": "4a1ec2d6f44eb72d63d9372e052215054628d34989441c0fe5fcc8f9521ed6bb",
+    "clinic": "1c6a0192e63d4c7594ef0a7515cc1693aafcbbcef7ab83e0f87ec5f6f80da3b4",
+    "pharmacy": "d6754707c6db778bd1562cee5a5e03af9952e5ac26a267991552d0c1d024f6a8",
+    "laboratory": "a825abbcb331a5e1f1490b498547285dd48f1cfcfe3acf82bb185292e13eaef6",
+    "radiology": "5e5a207f9dc1909604aa628dcdb7263e78a4c496c492f2a2a7a7692c6f0a4e7a",
+    "dental": "f2b62d49a7ece7613b3ad1d66af4ec98131c64f9061b0c7589dc653a5760579b",
+    "nurse": "1cf92503c2ac7c1d01de92d62cd17a032f7d1c63451f738d784e9da3b984b563",
+    "surgical": "0da0100e63bb8f81501004eb3a8de61b0a8590022078cfe3e3d6f98239be84ee",
+    "medical-travel": "02589fc0324f9df16425ccb95be21ba8fa9f644db149ba4801027983fec572b2"
+  },
+  "logoProducts": {
+    "core": "f1d6ad72a2cfcc8d32cb025303e9b0565a6c61e5d58af919f1cc0a217871b711",
+    "business": "90b49d10fead63f76216b615e898302c9bf82fbed7b04eea665b02ba1ad30272",
+    "clinic": "f95457b4bb00497a43b4387d62264d28cf30f972e7da5c4b2eb1fe1699c28978",
+    "pharmacy": "9de332addc8f1fe421acef1c5c6bb00007d8344fdebff100cdbf5006570ade8d",
+    "laboratory": "07935f99f58ddba6205301cc55ca389b3291dad2fd0c03adc19cb5969d27e0d4",
+    "radiology": "d5f30fe7961ca8416309e9daac50a629f46b0c7b40137403a0553cae32a249f6",
+    "dental": "f1abde418c2579de4db4fa3d5e6830b27e22bbf6d3531ee1afcf676def4821c8",
+    "nurse": "b80c303427e89ef6ea997ca0e2ee1e1d8ee54507b2bc9c70b5ff62278847aad5",
+    "surgical": "e0b5de37a6795eb18c40409b0695bad86416705fd9912264fdb3eb16d8614c02",
+    "medical-travel": "a250a92a9eb1cd627e07d7697ec924f283e3be252dbd2ba34ba8d67761b38624"
+  },
+  "widgetLogoProducts": {
+    "core": "f1d6ad72a2cfcc8d32cb025303e9b0565a6c61e5d58af919f1cc0a217871b711",
+    "business": "90b49d10fead63f76216b615e898302c9bf82fbed7b04eea665b02ba1ad30272",
+    "clinic": "f95457b4bb00497a43b4387d62264d28cf30f972e7da5c4b2eb1fe1699c28978",
+    "pharmacy": "9de332addc8f1fe421acef1c5c6bb00007d8344fdebff100cdbf5006570ade8d",
+    "laboratory": "07935f99f58ddba6205301cc55ca389b3291dad2fd0c03adc19cb5969d27e0d4",
+    "radiology": "d5f30fe7961ca8416309e9daac50a629f46b0c7b40137403a0553cae32a249f6",
+    "dental": "f1abde418c2579de4db4fa3d5e6830b27e22bbf6d3531ee1afcf676def4821c8",
+    "nurse": "b80c303427e89ef6ea997ca0e2ee1e1d8ee54507b2bc9c70b5ff62278847aad5",
+    "surgical": "e0b5de37a6795eb18c40409b0695bad86416705fd9912264fdb3eb16d8614c02",
+    "medical-travel": "a250a92a9eb1cd627e07d7697ec924f283e3be252dbd2ba34ba8d67761b38624"
+  },
+  "brandSections": {
+    "brand": "3da72c7827e0e44feb205f4876c5396fff6a7d727b180fd4c3b83c6f3c044d5c",
+    "surfaces": "b00d6de54479475af998f98f31b9f223a6d69f6b35a274555e7275aa40a955af",
+    "aliases": "8ff7b076590e89bcadfaa4b4074545ceadab6643a7e64158fe22ff0fb0efcf98"
+  },
+  "generatedFiles": {
+    "stylesheet": "6c24de57ac0b6187b74c46d3a73f779f2a59f135b6431ff6f75c5c67db2ca390",
+    "preset": "636ba56e745753485da5760351fc08f20609c31e64b4903e86dc59ba8942cbee"
+  }
+}

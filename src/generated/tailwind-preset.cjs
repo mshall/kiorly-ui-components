@@ -109,6 +109,8 @@ module.exports = {
     "kx-product-surgical-text": "var(--kx-product-surgical-text)",
     "kx-product-medical-travel": "var(--kx-product-medical-travel)",
     "kx-product-medical-travel-text": "var(--kx-product-medical-travel-text)",
+    "kx-product-aesthetics": "var(--kx-product-aesthetics)",
+    "kx-product-aesthetics-text": "var(--kx-product-aesthetics-text)",
     "kx-product-lab": "var(--kx-product-lab)",
     "kx-product-lab-text": "var(--kx-product-lab-text)",
     "kx-product-kiorly": "var(--kx-product-kiorly)",
