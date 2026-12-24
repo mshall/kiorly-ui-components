@@ -19,6 +19,8 @@ try {
 import * as root from "@kiorly/ui-components";
 import * as core from "@kiorly/ui-components/core";
 import * as i18n from "@kiorly/ui-components/i18n";
+import * as format from "@kiorly/ui-components/format";
+import * as formatNative from "@kiorly/ui-components/format-native";
 import * as headless from "@kiorly/ui-components/headless";
 import * as ext from "@kiorly/ui-components/extensions";
 import * as tokens from "@kiorly/ui-components/tokens";
@@ -34,6 +36,7 @@ import { createRequire } from "node:module";
 const must = (c, m) => { if (!c) { console.error("FAIL " + m); process.exit(1); } };
 must(typeof root.cx === "function" && typeof core.directionFor === "function", "core exports");
 must(i18n.toWesternDigits("٣") === "3", "i18n");
+must(format.formatMoneyMinor(123450, "EGP", "ar", { display: "code" }).replace(/[\\u200E\\u200F]/g, "") === "1,234.50\\u00A0EGP" && format.formatMeasurement(92, "mg/dL", "ar") === "92\\u00A0mg/dL" && typeof formatNative.createNativeFormatter === "function", "format contract (Latin digits)");
 must(typeof headless.useField === "function" && typeof ext.createRegistry === "function", "headless/extensions");
 must(tokens.theme.light.primary === "#3730A3", "tokens");
 must(typeof patterns.SlotPicker === "function" && typeof patterns.SignInShell === "function" && typeof patterns.AppShell === "function", "patterns");

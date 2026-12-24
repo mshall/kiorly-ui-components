@@ -2,6 +2,17 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## Unreleased
+### Added
+- `/format` (D-Z formatting contract, `docs/FORMATTING-CONTRACT.md`): one pure, DOM-free and React-free entry for money (`formatMoney`, exact minor-unit `formatMoneyMinor`), numbers, percentages, quantities, clinical measurements, doses and ranges, dates, times, date-times, time ranges and appointment windows, phone numbers (`formatPhone`, `normalizePhone`), identifiers and free text (`latinizeText`). Latin digits 0-9 in ar, en, fr and es in every engine (results are normalised after `Intl`); separators, currency symbol and placement, date order, month names and 12 or 24 hour time stay locale-aware; Gregorian calendar forced; unknown input renders a fallback, never `NaN` or `0`. Also `resolveFormatLocale`, `bidiDirFor`, `isolate`, `stripBidiMarks`, `latinDigits`, `latinNumerals` and `createFormatter` (bound formatter with optional bidi isolation for receipts, PDFs and messages). Display only: nothing stored is changed.
+- `/format-native`: React Native adapter (`createNativeFormatter` with embeddings, `nativeValueStyle`, `nativeLtr`, `probeIntl`), no `react-native` import.
+- `scripts/numerals-guard.mjs` (bin `kiorly-ui-numerals-guard`, `npm run numerals`): flags direct `Intl.NumberFormat`, `Intl.DateTimeFormat`, `toLocale*String`, Arabic-Indic digit runs and `nu-arab` in non-test source, with a shrink-only per-file baseline (`--init`, `--tighten`, never raises). This repository's own baseline is 0 and is enforced in the existing unit job (`test/numerals-guard.test.ts`).
+- `docs/FORMATTING-CONTRACT.md` (rules, per-language decision tables, bidi rules, adapters) and `docs/FORMATTING-ADOPTION.md` (per-product counts and first migration targets).
+### Changed
+- `CountUp` default formatter calls the contract (`formatNumber(n, "en-US")`); output unchanged.
+### Breaking
+- None. Additive; `/i18n` (`installWesternDigits`, `toWesternDigits`) is unchanged.
+
 ## 0.9.0 (2026-12-25)
 ### Added
 - `/react`: `Combobox`, a searchable single choice next to `SelectField` (WAI-ARIA editable combobox with a listbox popup: `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`; Down, Up, Enter, Escape, Alt+Down; disabled options skipped; groups; accent- and Arabic-mark-insensitive default filter or your own `filter`; async options through `filter={false}`, `onInputChange`, `loading`; clear button, empty state and result announcements with caller wording; never reacts to keys during IME composition; `name` posts the value in a form; `renderOption` slot and `classNames`). Component name `Combobox` for registry defaults. No dependency.
