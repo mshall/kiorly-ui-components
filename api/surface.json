@@ -70,6 +70,7 @@
     ],
     "./headless": [
       "Slot",
+      "getRovingTarget",
       "matchesAccept",
       "useControllableState",
       "useField",
@@ -89,6 +90,7 @@
       "Sheet",
       "Skeleton",
       "StatusPill",
+      "Tabs",
       "TextField",
       "Toaster",
       "useDirection",
@@ -288,6 +290,12 @@
     "kui-state__detail",
     "kui-state__icon",
     "kui-state__title",
+    "kui-tabs",
+    "kui-tabs__addon",
+    "kui-tabs__icon",
+    "kui-tabs__list",
+    "kui-tabs__panel",
+    "kui-tabs__tab",
     "kui-toast",
     "kui-toast__action",
     "kui-toast__close",
@@ -391,7 +399,8 @@
     "kui-pill-fg",
     "kui-shell-rail-collapsed-width",
     "kui-shell-rail-width",
-    "kui-state-padding"
+    "kui-state-padding",
+    "kui-tabs-indicator"
   ],
   "tokenVariables": [
     "kiorly-accent",

@@ -9,3 +9,4 @@ export { FileField, type FileFieldProps } from "./FileField";
 export { DateTimeField, type DateTimeFieldProps } from "./DateTimeField";
 export { Toaster, type ToasterProps } from "./Toaster";
 export { useStrings } from "./provider";
+export { Tabs, type TabsProps, type TabItem } from "./Tabs";
