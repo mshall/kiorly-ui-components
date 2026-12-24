@@ -2,6 +2,15 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## 0.6.0 (2026-12-24)
+### Added
+- `/strings`: opt-in French (`fr`) and Spanish (`es`) packs with exactly the English keys (75 each), plus `optInLocale`, `optInPack`, `optInLocales`, `shippablePack`, `reviewStatusOf`, `reviewManifest`. Nothing changes by default: `fr` and `es` still fall back to English until a product calls `optInLocale`.
+- `review-status.json` (also `@kiorly/ui-components/review-status.json`): every fr and es key group is `UNREVIEWED`, reviewer `PENDING_ASSIGNMENT`. Ten keys are `gated: true` (sign-in security errors, the identity-verification hint, the unsaved-changes warning): their fr and es value is the English text until a native speaker AND the relevant professional review a translation. The neutral UI words are machine drafts (`MACHINE_DRAFT`).
+- `test/locale-packs.test.ts`: key parity (missing and extra keys fail), placeholder parity, manifest partition, gated-keys-stay-English, default fallback unchanged.
+- docs/EXTENDING.md section 11a (opt-in steps and how to consume the manifest).
+### Breaking
+- None. Additive; consumers that do not call `optInLocale` see no difference.
+
 ## 0.5.1 (2026-12-23)
 ### Fixed
 - The published tarball now includes `scripts/prepare.mjs`: `prepare` runs on a `file:` install and the published files list had omitted it (npm install failed MODULE_NOT_FOUND).

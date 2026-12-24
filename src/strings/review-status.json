@@ -1,0 +1,406 @@
+{
+ "schema": 1,
+ "description": "Review state of opt-in locale packs. status UNREVIEWED = no human has reviewed it. gated:true = must not be shown to end users until a human speaker plus the named professional review it; the pack keeps the English text for those keys. Consumers: see docs/EXTENDING.md section 11a.",
+ "entries": [
+  {
+   "locale": "fr",
+   "group": "common",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "common.close",
+    "common.cancel",
+    "common.save",
+    "common.saving",
+    "common.loading",
+    "common.retry",
+    "common.back",
+    "common.next",
+    "common.confirm",
+    "common.delete",
+    "common.edit",
+    "common.search",
+    "common.required",
+    "common.optional",
+    "common.yes",
+    "common.no",
+    "common.skipToContent",
+    "common.mainNavigation",
+    "common.showPassword",
+    "common.hidePassword",
+    "common.dismiss",
+    "common.notifications"
+   ]
+  },
+  {
+   "locale": "fr",
+   "group": "chart",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "chart.noData"
+   ]
+  },
+  {
+   "locale": "fr",
+   "group": "states",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "states.loading",
+    "states.emptyTitle",
+    "states.errorTitle",
+    "states.errorHint"
+   ]
+  },
+  {
+   "locale": "fr",
+   "group": "status",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "status.PENDING",
+    "status.CONFIRMED",
+    "status.CANCELLED",
+    "status.COMPLETED",
+    "status.NO_SHOW",
+    "status.IN_PROGRESS",
+    "status.PAID",
+    "status.UNPAID",
+    "status.FAILED",
+    "status.DRAFT",
+    "status.ACTIVE",
+    "status.INACTIVE"
+   ]
+  },
+  {
+   "locale": "fr",
+   "group": "signIn.security-error",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": true,
+   "gatedReason": "Authentication, account-lock and two-step verification wording carries security meaning.",
+   "translation": "EN_FALLBACK",
+   "requiredReviewers": [
+    "native French speaker",
+    "relevant professional (security, privacy or legal)"
+   ],
+   "keys": [
+    "signIn.error.BAD_CREDENTIALS",
+    "signIn.error.RATE_LIMITED",
+    "signIn.error.PASSPORT_REQUIRED_FOR_ROLE",
+    "signIn.error.LOCAL_LOGIN_DISABLED",
+    "signIn.error.ORGANISATION_REQUIRED",
+    "signIn.error.PASSPORT_NOT_LINKED",
+    "signIn.error.MFA_REQUIRED",
+    "signIn.error.DEFAULT"
+   ]
+  },
+  {
+   "locale": "fr",
+   "group": "signIn.identity-hint",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": true,
+   "gatedReason": "Describes how identity is verified (phone number, one-time code).",
+   "translation": "EN_FALLBACK",
+   "requiredReviewers": [
+    "native French speaker",
+    "relevant professional (security, privacy or legal)"
+   ],
+   "keys": [
+    "signIn.passportHint"
+   ]
+  },
+  {
+   "locale": "fr",
+   "group": "signIn",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "signIn.passport",
+    "signIn.or",
+    "signIn.passwordHeading",
+    "signIn.email",
+    "signIn.password",
+    "signIn.organisation",
+    "signIn.submit",
+    "signIn.submitting",
+    "signIn.forgot",
+    "signIn.unavailable"
+   ]
+  },
+  {
+   "locale": "fr",
+   "group": "deploy.unsaved-warning",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": true,
+   "gatedReason": "Data-loss warning (safety): wrong wording could cause lost work.",
+   "translation": "EN_FALLBACK",
+   "requiredReviewers": [
+    "native French speaker",
+    "relevant professional (security, privacy or legal)"
+   ],
+   "keys": [
+    "deploy.unsaved"
+   ]
+  },
+  {
+   "locale": "fr",
+   "group": "deploy",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "deploy.title",
+    "deploy.message",
+    "deploy.reload",
+    "deploy.reloadAnyway",
+    "deploy.later"
+   ]
+  },
+  {
+   "locale": "fr",
+   "group": "file",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "file.choose",
+    "file.chooseMany",
+    "file.drop",
+    "file.dropMany",
+    "file.remove",
+    "file.error.tooLarge",
+    "file.error.wrongType",
+    "file.error.tooMany"
+   ]
+  },
+  {
+   "locale": "fr",
+   "group": "datetime",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "datetime.date",
+    "datetime.time",
+    "datetime.dateTime"
+   ]
+  },
+  {
+   "locale": "es",
+   "group": "common",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "common.close",
+    "common.cancel",
+    "common.save",
+    "common.saving",
+    "common.loading",
+    "common.retry",
+    "common.back",
+    "common.next",
+    "common.confirm",
+    "common.delete",
+    "common.edit",
+    "common.search",
+    "common.required",
+    "common.optional",
+    "common.yes",
+    "common.no",
+    "common.skipToContent",
+    "common.mainNavigation",
+    "common.showPassword",
+    "common.hidePassword",
+    "common.dismiss",
+    "common.notifications"
+   ]
+  },
+  {
+   "locale": "es",
+   "group": "chart",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "chart.noData"
+   ]
+  },
+  {
+   "locale": "es",
+   "group": "states",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "states.loading",
+    "states.emptyTitle",
+    "states.errorTitle",
+    "states.errorHint"
+   ]
+  },
+  {
+   "locale": "es",
+   "group": "status",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "status.PENDING",
+    "status.CONFIRMED",
+    "status.CANCELLED",
+    "status.COMPLETED",
+    "status.NO_SHOW",
+    "status.IN_PROGRESS",
+    "status.PAID",
+    "status.UNPAID",
+    "status.FAILED",
+    "status.DRAFT",
+    "status.ACTIVE",
+    "status.INACTIVE"
+   ]
+  },
+  {
+   "locale": "es",
+   "group": "signIn.security-error",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": true,
+   "gatedReason": "Authentication, account-lock and two-step verification wording carries security meaning.",
+   "translation": "EN_FALLBACK",
+   "requiredReviewers": [
+    "native Spanish speaker",
+    "relevant professional (security, privacy or legal)"
+   ],
+   "keys": [
+    "signIn.error.BAD_CREDENTIALS",
+    "signIn.error.RATE_LIMITED",
+    "signIn.error.PASSPORT_REQUIRED_FOR_ROLE",
+    "signIn.error.LOCAL_LOGIN_DISABLED",
+    "signIn.error.ORGANISATION_REQUIRED",
+    "signIn.error.PASSPORT_NOT_LINKED",
+    "signIn.error.MFA_REQUIRED",
+    "signIn.error.DEFAULT"
+   ]
+  },
+  {
+   "locale": "es",
+   "group": "signIn.identity-hint",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": true,
+   "gatedReason": "Describes how identity is verified (phone number, one-time code).",
+   "translation": "EN_FALLBACK",
+   "requiredReviewers": [
+    "native Spanish speaker",
+    "relevant professional (security, privacy or legal)"
+   ],
+   "keys": [
+    "signIn.passportHint"
+   ]
+  },
+  {
+   "locale": "es",
+   "group": "signIn",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "signIn.passport",
+    "signIn.or",
+    "signIn.passwordHeading",
+    "signIn.email",
+    "signIn.password",
+    "signIn.organisation",
+    "signIn.submit",
+    "signIn.submitting",
+    "signIn.forgot",
+    "signIn.unavailable"
+   ]
+  },
+  {
+   "locale": "es",
+   "group": "deploy.unsaved-warning",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": true,
+   "gatedReason": "Data-loss warning (safety): wrong wording could cause lost work.",
+   "translation": "EN_FALLBACK",
+   "requiredReviewers": [
+    "native Spanish speaker",
+    "relevant professional (security, privacy or legal)"
+   ],
+   "keys": [
+    "deploy.unsaved"
+   ]
+  },
+  {
+   "locale": "es",
+   "group": "deploy",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "deploy.title",
+    "deploy.message",
+    "deploy.reload",
+    "deploy.reloadAnyway",
+    "deploy.later"
+   ]
+  },
+  {
+   "locale": "es",
+   "group": "file",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "file.choose",
+    "file.chooseMany",
+    "file.drop",
+    "file.dropMany",
+    "file.remove",
+    "file.error.tooLarge",
+    "file.error.wrongType",
+    "file.error.tooMany"
+   ]
+  },
+  {
+   "locale": "es",
+   "group": "datetime",
+   "status": "UNREVIEWED",
+   "reviewer": "PENDING_ASSIGNMENT",
+   "gated": false,
+   "translation": "MACHINE_DRAFT",
+   "keys": [
+    "datetime.date",
+    "datetime.time",
+    "datetime.dateTime"
+   ]
+  }
+ ]
+}
