@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "_about": "AH-D5 shared UI boundaries. Read by scripts/boundary-check.mjs. Every entry is classified; exceptions need a reason and only shrink. See docs/BOUNDARIES.md.",
+  "classes": {
+    "neutral": {
+      "allowedExternal": []
+    },
+    "react": {
+      "allowedExternal": [
+        "react",
+        "react/jsx-runtime"
+      ]
+    },
+    "preact": {
+      "allowedExternal": [
+        "preact",
+        "preact/jsx-runtime",
+        "preact/hooks"
+      ]
+    }
+  },
+  "forbiddenExternal": [
+    "react-dom",
+    "react-native",
+    "expo",
+    "next",
+    "@kiorly/"
+  ],
+  "allowedPeers": [
+    "react",
+    "react-dom"
+  ],
+  "allowedWildcardExports": [
+    "./static/*"
+  ],
+  "entries": {
+    "brand-preact": "preact",
+    "brand": "react",
+    "cards": "react",
+    "charts": "react",
+    "core": "neutral",
+    "dashboard": "react",
+    "deploy": "react",
+    "extensions": "neutral",
+    "guides": "react",
+    "headless": "react",
+    "i18n": "neutral",
+    "index": "neutral",
+    "patterns": "react",
+    "react": "react",
+    "shell": "react",
+    "strings": "neutral",
+    "tokens": "neutral"
+  },
+  "domAllow": {
+    "src/i18n/index.ts": "numeral and locale detection read document and navigator only behind typeof guards (SSR and React Native safe)"
+  }
+}
