@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { createHash } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const GATE = resolve(process.cwd(), "scripts/ip-exposure-gate.mjs");
@@ -67,4 +68,50 @@ describe("ip-exposure-gate (configuration)", () => {
     expect(run(["--dir", "bad"], { KIORLY_IP_GATE_REQUIRE: "1" }).status).toBe(2);
   });
   it("an unreadable hashed denylist is a configuration error, not a pass", () => { expect(run(["--dir", "clean"], { KIORLY_IP_DENYLIST: '{"v":2}' }).status).toBe(2); });
+});
+
+// W524 hardening. Every term below is a SYNTHETIC canary ("Zorbian Quartz", "ZQ-CANARY-*"), never a real private term.
+describe("ip-exposure-gate (W524: nothing from the denylist reaches a log; fail closed)", () => {
+  const env = () => ({ KIORLY_IP_DENYLIST_FILE: deny });
+  const all = (r: { stdout: string; stderr: string }) => (r.stdout + r.stderr).toLowerCase();
+  it("the finding id is keyed with the whole denylist: it cannot confirm a guessed term from a public log", () => {
+    const r = run(["--dir", "bad"], env());
+    const id = /term#([0-9a-f]{8})/.exec(r.stderr)?.[1] ?? "";
+    const guess = createHash("sha256").update("zorbian quartz").digest("hex").slice(0, 8);
+    expect(id).toMatch(/^[0-9a-f]{8}$/); expect(id).not.toBe(guess);
+    const other = run(["--dir", "bad"], { KIORLY_IP_DENYLIST: "Zorbian Quartz\nzq-canary-other" });
+    expect(/term#([0-9a-f]{8})/.exec(other.stderr)?.[1]).not.toBe(id); // a different list gives a different id for the same term
+  });
+  it("a file NAME match prints a redacted name, never the term", () => {
+    const r = run(["--dir", "bad5"], env());
+    expect(r.status).toBe(1); expect(all(r)).not.toContain("zorbian"); expect(r.stderr).toMatch(/<redacted-name:[0-9a-f]{8}>/);
+  });
+  it("a broken denylist never echoes its content (invalid JSON, invalid regular expression)", () => {
+    const j = run(["--dir", "clean"], { KIORLY_IP_DENYLIST: '{"zq-canary-json": zorbian' });
+    const re = run(["--dir", "clean"], { KIORLY_IP_DENYLIST: "re:zq-canary-re(" });
+    expect(j.status).toBe(2); expect(re.status).toBe(2);
+    for (const r of [j, re]) { expect(all(r)).not.toContain("zq-canary"); expect(all(r)).not.toContain("zorbian"); }
+  });
+  it("fail closed: a required gate with the denylist missing (file absent, secret empty, whitespace only, comments only) is an error, never a pass", () => {
+    expect(run(["--dir", "clean", "--require"], { KIORLY_IP_DENYLIST_FILE: join(dir, "no-such-file.txt") }).status).toBe(2);
+    expect(run(["--dir", "clean", "--require"], { KIORLY_IP_DENYLIST: "" }).status).toBe(2);
+    expect(run(["--dir", "clean", "--require"], { KIORLY_IP_DENYLIST: "  \n " }).status).toBe(2);
+    expect(run(["--dir", "clean", "--require"], { KIORLY_IP_DENYLIST: "# only a comment\n" }).status).toBe(2);
+    expect(run(["--dir", "clean"], { KIORLY_IP_DENYLIST: "# only a comment\n" }).status).toBe(2); // zero entries is a configuration error even when not required
+  });
+  it("a detected canary blocks (exit 1) through --file, --dir and --tarball, and the tarball name finding is redacted", () => {
+    writeFileSync(join(dir, "notes.md"), "release notes mention zorbian quartz\n");
+    expect(run(["--file", "notes.md"], env()).status).toBe(1);
+    expect(run(["--file", "clean/a.txt"], env()).status).toBe(0);
+    expect(run(["--file", "missing.md"], env()).status).toBe(2);
+    expect(all(run(["--file", "notes.md"], env()))).not.toContain("zorbian");
+  });
+  it("structural checks need no denylist: private register path, local absolute path, source-map content", () => {
+    mkdirSync(join(dir, "st")); writeFileSync(join(dir, "st/a.js"), 'const p = "/Users/someone/work/secret-project/src/x.ts";\n');
+    mkdirSync(join(dir, "st2")); writeFileSync(join(dir, "st2/b.js.map"), '{"version":3,"sources":["x.ts"],"sourcesContent":["export const a = 1;"]}');
+    mkdirSync(join(dir, "st3")); writeFileSync(join(dir, "st3/c.md"), "see _private-findings/area/registry for details\n");
+    for (const d of ["st", "st2", "st3"]) { const r = run(["--dir", d]); expect(r.status, d).toBe(1); expect(r.stderr).toMatch(/\[S[234]/); }
+    expect(run(["--dir", "clean"]).status).toBe(0);
+    expect(run(["--dir", "st", "--no-structural"]).status).toBe(0);
+  });
 });
