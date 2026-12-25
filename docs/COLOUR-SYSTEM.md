@@ -29,22 +29,6 @@ Products customise on top with the `--kui-*` override points (CSS, docs/EXTENDIN
 ## Product register (the Global Product Colour Matrix)
 One row per product, both themes. `accent` is the mark (graphic); text and icons use `accentText`; a filled control uses `accentSolid` with `onAccent`. The generated CSS exposes each row as `--kiorly-product-accent|text|soft|solid|hover|on` under `[data-kiorly-product="<id>"]`. The logo tables (`src/brand/generated.ts`, `src/brand/widget/generated.ts`) carry `accent`, `accentText`, `accentSoft` of the same row.
 
-| Product id | accent light / dark | accentText light / dark | accentSoft light / dark | label on fill |
-|---|---|---|---|---|
-| `aesthetics` | `#E8735E` / `#E8735E` | `#B8432E` / `#EE8873` | `#FDF0ED` / `#2A1F2B` | ink (`#111827` / `#101322`) |
+The register in `tokens/brand-registry.json` lists the built-in products only. A test freezes every row (`test/product-registry.test.ts`).
 
-(Other products: `tokens/brand-registry.json`. A test freezes every existing row; see `test/product-registry.test.ts`.)
-
-Registered by request of the Aesthetics session (UNVERIFIED by the design-system owner: the logo colour update was described as founder-approved; the change is additive and reversible by removing the row).
-
-Measured contrast for the coral row (WCAG 2.2, `scripts/color.cjs`):
-
-| Use | Light | Dark |
-|---|---|---|
-| `accentText` on page, surface, secondary surface | 5.41:1 on white (all grounds at or above 4.5) | 6.67:1 on surface |
-| `accentText` on `accentSoft` | 4.86:1 | 6.32:1 |
-| label on solid and on hover | ink on coral, at or above 4.5 | ink on coral, at or above 4.5 |
-| brand coral as text on white | 2.98:1, FAILS: never use it for text | 5.59:1 |
-| coral mark (graphic) on page / surface | 2.85:1 / 2.98:1, below the 3:1 non-text bar | passes |
-
-Rules for this row: text and icons that carry information use `accentText`; text on a coral fill is ink, never white; the coral mark and fill are brand colour, not the only carrier of meaning (pair a coral fill with its label, or add a border or icon). The three light-theme graphic pairs below 3:1 are recorded here and asserted by the test (the list may not grow). Logo recommendation (no geometry change here): at 16 to 24 px the scan line and the face profile read as one shape; prefer the icon variant at those sizes.
+A product that is not part of this package (for example an unreleased or private product) never has a row here. It supplies its own brand config from its own repository at runtime with `registerProductBrand(id, { name, nameAr, label, accent: { light, dark } })` (exported from `@kiorly/ui-components/brand` and `/brand/preact`), and its own CSS for `[data-kiorly-product="<id>"]`. See CONTRIBUTING.md, section "What may live in this public repository".

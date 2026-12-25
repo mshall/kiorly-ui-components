@@ -2,6 +2,18 @@
 
 Semver. While the version is 0.x a MINOR may contain a breaking change, and every one is listed under "Breaking" with a migration note. From 1.0.0 breaking = MAJOR only. Every release lists the `npm run api:update` diff (added / removed public names).
 
+## 0.11.0 (2026-12-25)
+Governance release (W508). The published `v0.10.1` release is untouched; this is the next compatible release.
+### Added
+- `registerProductBrand(id, { name, nameAr, label, accent: { light, dark } })` (exported from `@kiorly/ui-components/brand` and `/brand/preact`, plus the type `ProductBrandConfig`): the extension point for a product that is not part of this package. A private or unreleased product supplies its own brand config from its own repository at runtime; built-in ids and aliases cannot be replaced; unknown ids still fall back to the core brand.
+- `scripts/ip-exposure-gate.mjs` and the composite action `.github/actions/ip-exposure-gate`: a release and PR gate that fails when a PRIVATE denylist (read from `KIORLY_IP_DENYLIST_FILE` or the `KIORLY_IP_DENYLIST` secret, never stored in the repository) matches tracked files, build output, source maps, screenshots or the packed tarball. Findings print path, line and an opaque id only. Reusable by other Kiorly public repositories. See CONTRIBUTING.md.
+- CONTRIBUTING.md and README.md: what may live in this public repository and what stays in private repositories.
+### Changed
+- The product register lists the built-in products only. The unreleased private product slot added after 0.10.0 (see 0.10.1) is removed from `tokens/brand-registry.json`, both logo tables (`KiorlyProductId`, `PRODUCT_IDS`), the generated CSS custom properties, the Tailwind preset and the theme, and its documentation. `test/product-registry.test.ts` now freezes the built-in products only and tests `registerProductBrand` with synthetic data.
+### Breaking
+- 0.x minor: that slot's id leaves the `KiorlyProductId` union and its `--kx-product-<id>` tokens and Tailwind keys are gone. Migration: register the product with `registerProductBrand` from the product's own repository (the id then resolves again at runtime; type it as `string`), and ship its own `[data-kiorly-product="<id>"]` CSS. An id that is no longer registered resolves to the core brand (no throw). No consumer in the Kiorly repositories imports the removed slot (searched read-only).
+
+
 ## 0.10.1 (2026-12-26)
 ### Fixed
 - `/guides` (W354): a step condition written with a localized marker is now read like the English one. `parseGuideMarkdown` accepts `_(<marker>: cond)_` for the built-in authoring markers (English, Arabic, French, Spanish, also with a curly apostrophe), and a condition in backticks under ANY marker, so ar/fr/es steps no longer show raw `_(...)_` markup and carry the same `GuideStep.when` as the English article. Products can delete their marker-normalising step in the bundle script (the dental and pharmacy `MARKER` replace).
@@ -11,9 +23,9 @@ Semver. While the version is 0.x a MINOR may contain a breaking change, and ever
 - `/guides` (W354): `GuideMarkdownOptions` on `parseGuideMarkdown`, `mergeGuideArticles` and `guidesFromMarkdown`: `conditionMarkers` (extra non-backtick markers), `bareConditions` (treat every trailing `_( ... )_` as the condition: the Business mobile authoring style), `routes` (fallback in-app route by `guideId` for articles without `deepLink`/`route`; supplied by the product, front matter wins, still passes `safeDeepLink`, nothing is derived or invented).
 - `/guides` (W354): readable step conditions. `parseGuideCondition`, `guideConditionTokens`, `describeGuideCondition`, `missingGuideConditionLabels` and the types `GuideConditionAtom`, `GuideConditionTerm`, `GuideConditionLabels`; optional `labels.conditions` of `GuideViewer`. The product passes its own dictionary (`perm:...`, `flag:...`, `state:x=v`, with a value-less fallback key) and its words for and, or, not; the library ships no copy. A token without a label stays visible as written (never guessed); without `labels.conditions` the viewer shows the condition text exactly as before. `missingGuideConditionLabels(guides, dictionary)` is the build-time check for gaps.
 - Tests use read-only copies of real articles of dental, pharmacy, Business mobile, radiology, lab and account (`test/fixtures/guides`).
-- Product colour register (W350, PR 47, merged on `main` before this release): a new product row (`aesthetics`) in `tokens/brand-registry.json`, in both logo tables (`KiorlyProductId`, `PRODUCT_IDS`) and in the generated tokens (`--kx-product-aesthetics`, `--kx-product-aesthetics-text`, `[data-kiorly-product="aesthetics"]`). Requested by the Aesthetics session. Derived shades come from `scripts/color.cjs`. `test/product-registry.test.ts` freezes every existing product byte-for-byte and gates the new row (text AA in both themes). Documented in `docs/COLOUR-SYSTEM.md`. API surface: `npm run api:update` adds the two Tailwind token names and the product id.
+- Product colour register (W350, PR 47): an unreleased private product slot was added to the product register. Withdrawn in 0.11.0 (see below); this note is kept as the record of what 0.10.1 contains.
 ### Breaking
-- None (additive). Release note: the `aesthetics` colour row was merged on `main` as `Unreleased` (W350, no version bump) and ships with this tag; it adds a member to the `KiorlyProductId` union, which is why this patch is listed as additive-only rather than a bug-fix-only release (0.x allows it).
+- None for the published API. Release note: the product-register row above is part of this tag; 0.11.0 removes it.
 
 ## 0.10.0 (2026-12-26)
 ### Added

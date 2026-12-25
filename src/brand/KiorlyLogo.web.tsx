@@ -1,8 +1,7 @@
 // <KiorlyLogo /> (React / Next / SSR). One component for every product and theme; geometry from the founder SVGs, accent from the registry.
 // theme="auto" uses CSS variables (tokens.css) so SSR and hydration never flash the wrong variant. Explicit themes are inlined.
 import * as React from "react";
-import { buildLogo, resolveProduct, wordmarkStroke, type KiorlyBrandProduct, type KiorlyLogoSize, type KiorlyLogoTheme, type KiorlyLogoVariant, type Piece } from "./model";
-import { REGISTRY } from "./generated";
+import { buildLogo, productEntry, resolveProduct, wordmarkStroke, type KiorlyBrandProduct, type KiorlyLogoSize, type KiorlyLogoTheme, type KiorlyLogoVariant, type Piece } from "./model";
 
 export interface KiorlyLogoProps {
   product?: KiorlyBrandProduct | string; theme?: KiorlyLogoTheme; variant?: KiorlyLogoVariant; size?: KiorlyLogoSize;
@@ -18,7 +17,7 @@ function draw(p: Piece, i: number, color: string) {
   return React.createElement(tag, { key: i, ...attrs, ...paint });
 }
 export function KiorlyLogo({ product, theme = "auto", variant = "full", size = "md", showProductLabel = false, animated = false, decorative = false, title, lang = "en", className, style }: KiorlyLogoProps) {
-  const id = resolveProduct(product as string); const P = REGISTRY.products[id];
+  const id = resolveProduct(product as string); const P = productEntry(id);
   const auto = theme === "auto"; const m = buildLogo({ product: id, theme: theme === "dark" ? "dark" : "light", variant, size, lang });
   const fill = (r: Piece["role"]) => (m.mono ? "currentColor" : auto ? `var(--kl-${r}, ${m.colors[r]})` : m.colors[r]);
   const vars = auto ? ({ "--kl-accent-light": P.accent.light, "--kl-accent-dark": P.accent.dark } as React.CSSProperties) : undefined;

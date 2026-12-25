@@ -1,0 +1,36 @@
+name: ip-exposure-gate
+description: Fail a public repository or release when a PRIVATE denylist (a secret, never stored in the repo) matches tracked files, build output, source maps, screenshots or a packed tarball. Reusable by any Kiorly public repo.
+inputs:
+  denylist:
+    description: Denylist content (text or hashed JSON). Pass a secret, for example secrets.KIORLY_IP_DENYLIST. Empty skips the gate unless require is true.
+    required: false
+    default: ""
+  require:
+    description: "true makes a missing denylist a failure (set it for release jobs once the secret exists)"
+    required: false
+    default: "false"
+  dirs:
+    description: Extra directories to scan, space separated (build output, Storybook, screenshots)
+    required: false
+    default: ""
+  tarballs:
+    description: Packed tarballs to scan (file names and contents), space separated
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        KIORLY_IP_DENYLIST: ${{ inputs.denylist }}
+        REQUIRE: ${{ inputs.require }}
+        DIRS: ${{ inputs.dirs }}
+        TARBALLS: ${{ inputs.tarballs }}
+        GATE: ${{ github.action_path }}/../../../scripts/ip-exposure-gate.mjs
+      run: |
+        set -euo pipefail
+        args=()
+        [ "$REQUIRE" = "true" ] && args+=(--require)
+        for d in $DIRS; do args+=(--dir "$d"); done
+        for t in $TARBALLS; do args+=(--tarball "$t"); done
+        node "$GATE" "${args[@]}"

@@ -11,17 +11,38 @@ export const SIZE_HEIGHT = { xs: 16, sm: 24, md: 32, lg: 48, xl: 72 } as const;
 export const ICON_BELOW = 28;
 export const CORAL = REGISTRY.brand.coral;
 
+/** Brand config a private product supplies at runtime. Nothing product-specific is bundled here: a product that is not part of this package registers its own entry from its own (private) repository. */
+export interface ProductBrandConfig { name: string; nameAr: string; label: string; accent: { light: string; dark: string } }
+interface ProductEntry { name: string; nameAr: string; label: string | null; accent: { light: string; dark: string } }
+const REGISTERED = new Map<string, ProductEntry>();
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+const PRODUCT_SLUG = /^[a-z][a-z0-9-]{1,31}$/;
+/** Extension point: register the brand of a product that lives outside this package (id, names, accent pair). Built-in product ids and aliases cannot be replaced. Returns the id. Presentation only. */
+export function registerProductBrand(id: string, cfg: ProductBrandConfig): string {
+  if (!PRODUCT_SLUG.test(id)) throw new Error("registerProductBrand: id must be a lowercase slug (2 to 32 characters: a-z, 0-9, hyphen)");
+  if ((PRODUCT_IDS as readonly string[]).includes(id) || id in (REGISTRY.aliases as Record<string, string>)) throw new Error("registerProductBrand: built-in product ids and aliases cannot be replaced");
+  for (const m of ["light", "dark"] as const) if (!HEX.test(cfg.accent[m])) throw new Error("registerProductBrand: accent must be #RRGGBB for light and dark");
+  if (!cfg.name || !cfg.nameAr || !cfg.label) throw new Error("registerProductBrand: name, nameAr and label are required");
+  REGISTERED.set(id, { name: cfg.name, nameAr: cfg.nameAr, label: cfg.label, accent: { light: cfg.accent.light, dark: cfg.accent.dark } });
+  return id;
+}
+/** Built-in or registered entry for a resolved product id. */
+export function productEntry(id: string): ProductEntry {
+  return (REGISTRY.products as unknown as Record<string, ProductEntry>)[id] ?? REGISTERED.get(id) ?? (REGISTRY.products.core as unknown as ProductEntry);
+}
+
 export function resolveProduct(id?: string): KiorlyProductId {
   if (!id) return "core";
   const a = (REGISTRY.aliases as Record<string, string>)[id] ?? id;
-  return (PRODUCT_IDS as readonly string[]).includes(a) ? (a as KiorlyProductId) : "core"; // unknown ids never reach colours: no arbitrary strings
+  if ((PRODUCT_IDS as readonly string[]).includes(a) || REGISTERED.has(a)) return a as KiorlyProductId; // a registered id is typed as KiorlyProductId for the existing signatures
+  return "core"; // unknown ids never reach colours: no arbitrary strings
 }
 export interface LogoColors { primary: string; wordmark: string; accent: string; coral: string }
 export function colorsFor(product: KiorlyProductId, theme: "light" | "dark"): LogoColors {
-  const p = REGISTRY.products[product];
+  const p = productEntry(product);
   return { primary: REGISTRY.brand.indigo[theme], wordmark: REGISTRY.brand.wordmark[theme], accent: p.accent[theme], coral: CORAL };
 }
-export function labelFor(product: KiorlyProductId, lang: "en" | "ar" = "en"): string { const p = REGISTRY.products[product]; return lang === "ar" ? p.nameAr : p.name; }
+export function labelFor(product: KiorlyProductId, lang: "en" | "ar" = "en"): string { const p = productEntry(product); return lang === "ar" ? p.nameAr : p.name; }
 
 export type Shape = { tag: string; [k: string]: string };
 export interface Piece { shape: Shape; role: "primary" | "accent" | "wordmark" | "coral"; kind: "fill" | "stroke" }
