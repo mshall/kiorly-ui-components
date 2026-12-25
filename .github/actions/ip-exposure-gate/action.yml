@@ -21,6 +21,10 @@ inputs:
     description: Extra single files to scan (SBOM, checksums, release notes), space separated
     required: false
     default: ""
+  tracked:
+    description: "false skips the git-tracked tree (for release jobs whose workspace root is not a git checkout; scan the checkout with dirs instead)"
+    required: false
+    default: "true"
   baseline:
     description: "Path of a committed shrink-only baseline (made with --write-baseline) for repos with historical matches. Only on trusted runs: findings already in the baseline pass, new or grown ones fail."
     required: false
@@ -36,6 +40,7 @@ runs:
         TARBALLS: ${{ inputs.tarballs }}
         FILES: ${{ inputs.files }}
         BASELINE: ${{ inputs.baseline }}
+        TRACKED: ${{ inputs.tracked }}
         GATE: ${{ github.action_path }}/../../../scripts/ip-exposure-gate.mjs
       run: |
         set -euo pipefail
@@ -44,5 +49,6 @@ runs:
         for d in $DIRS; do args+=(--dir "$d"); done
         for t in $TARBALLS; do args+=(--tarball "$t"); done
         for f in $FILES; do args+=(--file "$f"); done
+        [ "$TRACKED" = "false" ] && args+=(--no-tracked)
         [ -n "$BASELINE" ] && args+=(--baseline "$BASELINE")
         node "$GATE" "${args[@]}"
