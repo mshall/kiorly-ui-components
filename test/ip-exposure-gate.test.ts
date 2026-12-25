@@ -149,8 +149,10 @@ describe("ip-exposure-gate (W525: shrink-only baseline ratchet)", () => {
     expect(run(["--dir", "bl", "--baseline", bf, "--write-baseline", bf], env()).status).toBe(2);
     expect(run(["--dir", "bl", "--baseline", bf]).status).toBe(2);
   });
-  it("structural problems are never baselined", () => {
+  it("known structural problems are tolerated by the baseline, a new one still fails", () => {
     const bf = join(dir, "bl3.json");
-    expect(run(["--dir", "st", "--write-baseline", bf], env()).status).toBe(1);
+    expect(run(["--dir", "st", "--write-baseline", bf], env()).status).toBe(0);
+    expect(run(["--dir", "st", "--baseline", bf], env()).status).toBe(0);
+    expect(run(["--dir", "st", "--dir", "st3", "--baseline", bf], env()).status).toBe(1);
   });
 });

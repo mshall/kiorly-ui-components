@@ -15,6 +15,7 @@
 // Safe for untrusted pull requests because it needs no secret: the DENYLIST scan itself must never run on untrusted PR code (a pass/fail result would be an oracle for the list).
 // Baseline (shrink-only ratchet, for TRUSTED runs of repos that already contain historical matches): `--write-baseline <file>` records the current findings as (HMAC of file label, opaque term id) -> count, no terms and no
 //   plain paths; `--baseline <file>` then fails only on a key that is new or whose count grew. Entries that disappeared are reported as "baseline can shrink" (regenerate to tighten it). The file is only valid with the same
+//   Structural S1/S2 problems of already-known files are recorded the same way (a NEW structural problem still fails). The file is only valid with the same
 //   denylist (a different list gives a different key: the gate exits 2 and asks for a new baseline). Raising a baseline is a visible diff in a reviewed change; never use it on pull requests with the secret.
 // Usage: node scripts/ip-exposure-gate.mjs [--dir <path>]... [--file <path>]... [--tarball <file.tgz>]... [--require] [--no-tracked] [--no-structural] [--baseline <file> | --write-baseline <file>]
 //        node scripts/ip-exposure-gate.mjs --hash-terms <text-file> [--salt <salt>]   (prints the hashed JSON to stdout)
@@ -126,18 +127,22 @@ export function structuralProblems({ tracked = [], artifacts = [] }) {
 /** Shrink-only baseline helpers: keys are HMACs, the file holds no term and no readable path. */
 export function baselineKey(deny, f) { return `${createHmac("sha256", deny.key).update(`bl:${f.file}`).digest("hex").slice(0, 12)}:${f.id}`; }
 export function baselineCheck(deny) { return createHmac("sha256", deny.key).update("baseline-check").digest("hex").slice(0, 12); }
-export function makeBaseline(findings, deny) {
+const structKey = (deny, p) => `s:${createHmac("sha256", deny.key).update(`st:${p}`).digest("hex").slice(0, 12)}`;
+export function makeBaseline(findings, deny, structural = []) {
   const entries = {}; for (const f of findings) { const k = baselineKey(deny, f); entries[k] = (entries[k] ?? 0) + 1; }
+  for (const p of structural) { const k = structKey(deny, p); entries[k] = (entries[k] ?? 0) + 1; }
   return { v: 1, check: baselineCheck(deny), entries: Object.fromEntries(Object.entries(entries).sort(([a], [b]) => (a < b ? -1 : 1))) };
 }
 /** Findings that exceed the baseline, plus how many baseline entries can shrink. Throws on an unusable baseline. */
-export function applyBaseline(findings, baseline, deny) {
+export function applyBaseline(findings, baseline, deny, structural = []) {
   if (!baseline || baseline.v !== 1 || typeof baseline.entries !== "object" || baseline.entries === null) throw new Error("unusable");
   if (baseline.check !== baselineCheck(deny)) throw new Error("stale");
   const groups = new Map(); for (const f of findings) { const k = baselineKey(deny, f); (groups.get(k) ?? groups.set(k, []).get(k)).push(f); }
   const blocking = []; for (const [k, list] of groups) if (list.length > (baseline.entries[k] ?? 0)) blocking.push(...list);
-  let shrink = 0; for (const [k, n] of Object.entries(baseline.entries)) if ((groups.get(k)?.length ?? 0) < n) shrink++;
-  return { blocking, shrink };
+  const sg = new Map(); for (const p of structural) { const k = structKey(deny, p); (sg.get(k) ?? sg.set(k, []).get(k)).push(p); }
+  const structuralBlocking = []; for (const [k, list] of sg) if (list.length > (baseline.entries[k] ?? 0)) structuralBlocking.push(...list);
+  let shrink = 0; for (const [k, n] of Object.entries(baseline.entries)) if ((k.startsWith("s:") ? (sg.get(k)?.length ?? 0) : (groups.get(k)?.length ?? 0)) < n) shrink++;
+  return { blocking, structuralBlocking, shrink };
 }
 
 function main(argv) {
@@ -187,14 +192,13 @@ function main(argv) {
   if (wbf && bf) { console.error("ip-exposure-gate: use either --baseline or --write-baseline, not both"); return 2; }
   if ((wbf || bf) && !deny) { console.error("ip-exposure-gate: a baseline needs the denylist"); return 2; }
   if (wbf) {
-    if (structural.length) { console.error(`ip-exposure-gate: FAILED, ${structural.length} structural problem(s) (not baselined):`); for (const p of structural.slice(0, 200)) console.error(`  ${p}`); return 1; }
-    const b = makeBaseline(findings, deny); writeFileSync(wbf, JSON.stringify(b, null, 1) + "\n");
-    console.log(`ip-exposure-gate: baseline written (${Object.keys(b.entries).length} entries, ${findings.length} findings, no terms or plain paths inside)`); return 0;
+    const b = makeBaseline(findings, deny, structural); writeFileSync(wbf, JSON.stringify(b, null, 1) + "\n");
+    console.log(`ip-exposure-gate: baseline written (${Object.keys(b.entries).length} entries, ${findings.length} findings, ${structural.length} structural, no terms or plain paths inside)`); return 0;
   }
   let shrink = 0;
   if (bf) {
     if (!existsSync(bf)) { console.error("ip-exposure-gate: baseline file does not exist"); return 2; }
-    try { const r = applyBaseline(findings, JSON.parse(readFileSync(bf, "utf8")), deny); findings.splice(0, findings.length, ...r.blocking); shrink = r.shrink; }
+    try { const r = applyBaseline(findings, JSON.parse(readFileSync(bf, "utf8")), deny, structural); findings.splice(0, findings.length, ...r.blocking); structural.splice(0, structural.length, ...r.structuralBlocking); shrink = r.shrink; }
     catch (e) { console.error(e.message === "stale" ? "ip-exposure-gate: the baseline was made with a different denylist version: regenerate it with --write-baseline" : "ip-exposure-gate: unusable baseline file"); return 2; }
   }
   if (shrink) console.log(`ip-exposure-gate: baseline can shrink (${shrink} entries no longer match): regenerate it with --write-baseline`);
