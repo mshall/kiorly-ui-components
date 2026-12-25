@@ -155,4 +155,10 @@ describe("ip-exposure-gate (W525: shrink-only baseline ratchet)", () => {
     expect(run(["--dir", "st", "--baseline", bf], env()).status).toBe(0);
     expect(run(["--dir", "st", "--dir", "st3", "--baseline", bf], env()).status).toBe(1);
   });
+  it("the baseline key does not depend on leading or trailing whitespace of the denylist (secret transport)", () => {
+    const bf = join(dir, "bl4.json"); writeFileSync(join(dir, "bl/old.ts"), 'x = "zorbian quartz"\n');
+    expect(run(["--dir", "bl", "--write-baseline", bf], { KIORLY_IP_DENYLIST: "Zorbian Quartz\n" }).status).toBe(0);
+    expect(run(["--dir", "bl", "--baseline", bf], { KIORLY_IP_DENYLIST: "Zorbian Quartz" }).status).toBe(0);
+    expect(run(["--dir", "bl", "--baseline", bf], { KIORLY_IP_DENYLIST: "\nZorbian Quartz\r\n\n" }).status).toBe(0);
+  });
 });

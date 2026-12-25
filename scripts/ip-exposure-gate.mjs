@@ -35,7 +35,7 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export function parseDenylist(text) {
   const t = text.trim();
-  const key = sha(`ipgate-key:${text}`);
+  const key = sha(`ipgate-key:${t}`); // trimmed: the same list yields the same key whatever whitespace the secret transport adds or strips
   const tid = (v) => createHmac("sha256", key).update(v).digest("hex").slice(0, 8);
   if (t.startsWith("{")) {
     const j = JSON.parse(t);
