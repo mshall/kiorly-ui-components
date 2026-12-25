@@ -162,14 +162,6 @@ export const theme = {
       "soft": "#E6F3F9",
       "softDark": "#243649"
     },
-    "aesthetics": {
-      "graphic": "#E8735E",
-      "text": "#B8432E",
-      "dark": "#EE8873",
-      "darkGraphic": "#E8735E",
-      "soft": "#FDF0ED",
-      "softDark": "#2A1F2B"
-    },
     "lab": {
       "graphic": "#7C3AED",
       "text": "#7C3AED",

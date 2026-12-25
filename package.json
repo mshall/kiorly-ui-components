@@ -1,6 +1,6 @@
 {
   "name": "@kiorly/ui-components",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "description": "Kiorly shared UI: design tokens, headless primitives and styled React components with RTL, dark and light themes and accessibility built in. No built-in copy, no network, no secrets.",
   "license": "UNLICENSED",
   "private": false,
@@ -228,6 +228,7 @@
     "api:check": "node scripts/api-surface.mjs --check",
     "api:update": "node scripts/api-surface.mjs --write",
     "naming": "node scripts/naming-gate.mjs",
+    "ip-gate": "node scripts/ip-exposure-gate.mjs --dir dist --dir api --dir docs",
     "boundaries": "node scripts/boundary-check.mjs",
     "tokens:check": "npm run build:tokens && git diff --exit-code -- src/generated",
     "verify": "npm run tokens:check && npm run typecheck && npm run boundaries && npm run test && npm run build && npm run a11y && npm run api:check && npm run naming && npm run pack:smoke",

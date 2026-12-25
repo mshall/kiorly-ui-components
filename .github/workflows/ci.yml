@@ -103,6 +103,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup
       - run: npm run naming
+      # IP exposure gate (private denylist from a secret; skipped when no secret, for example on fork PRs). Runs inside this existing always-on job: no extra runner minutes.
+      - uses: ./.github/actions/ip-exposure-gate
+        with:
+          denylist: ${{ secrets.KIORLY_IP_DENYLIST }}
+          require: ${{ vars.KIORLY_IP_GATE_REQUIRE == 'true' && github.event_name != 'pull_request' }}
 
   secrets:
     name: gitleaks (full history)
