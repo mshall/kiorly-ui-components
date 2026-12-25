@@ -9,11 +9,14 @@
 //          (`two words` matches two-words, two_words, twoWords, twowords).
 //   hashed JSON {"v":1,"salt":"..","maxWords":N,"hashes":[sha256(salt + ":" + normalisedTerm)]} made with `--hash-terms`. Matches whole words and word sequences only
 //          (no glued or substring match) and a short common word is guessable from its hash: keep guessable names in the text format in a private place.
-// Findings print path, line and an opaque term id only (never the term), so CI logs and reports stay clean.
-// Usage: node scripts/ip-exposure-gate.mjs [--dir <path>]... [--tarball <file.tgz>]... [--require] [--no-tracked]
+// Findings print path, line and an opaque term id only (never the term), so CI logs and reports stay clean. The id is an HMAC keyed with the whole denylist: it cannot be used to confirm a guessed term from a public log.
+// A finding in a FILE NAME prints a redacted name (an HMAC), because the name itself would contain the term. Error messages never echo denylist content (no parser or regex message is printed).
+// Structural checks (no denylist needed, always on unless --no-structural): private-register paths and local private paths in tracked files, absolute local paths and source content inside scanned build output or tarballs.
+// Safe for untrusted pull requests because it needs no secret: the DENYLIST scan itself must never run on untrusted PR code (a pass/fail result would be an oracle for the list).
+// Usage: node scripts/ip-exposure-gate.mjs [--dir <path>]... [--file <path>]... [--tarball <file.tgz>]... [--require] [--no-tracked] [--no-structural]
 //        node scripts/ip-exposure-gate.mjs --hash-terms <text-file> [--salt <salt>]   (prints the hashed JSON to stdout)
-// Exit: 0 clean or skipped (no denylist and --require not set), 1 finding, 2 configuration error (including --require without a denylist).
-import { createHash, randomBytes } from "node:crypto";
+// Exit: 0 clean or skipped (no denylist and --require not set), 1 finding, 2 configuration error (including --require without a denylist, an unreadable denylist, or a denylist with zero usable entries).
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,21 +31,23 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export function parseDenylist(text) {
   const t = text.trim();
+  const key = sha(`ipgate-key:${text}`);
+  const tid = (v) => createHmac("sha256", key).update(v).digest("hex").slice(0, 8);
   if (t.startsWith("{")) {
     const j = JSON.parse(t);
     if (j.v !== 1 || !Array.isArray(j.hashes) || typeof j.salt !== "string") throw new Error("hashed denylist: expected {v:1, salt, maxWords, hashes[]}");
-    return { kind: "hashed", salt: j.salt, maxWords: Math.max(1, Math.min(8, j.maxWords | 0 || 1)), set: new Map(j.hashes.map((h) => [h, h.slice(0, 8)])) };
+    return { kind: "hashed", salt: j.salt, maxWords: Math.max(1, Math.min(8, j.maxWords | 0 || 1)), set: new Map(j.hashes.map((h) => [h, h.slice(0, 8)])), key };
   }
   const terms = [];
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || /^#(\s|$)/.test(line)) continue;
-    if (line.startsWith("re:")) { terms.push({ id: sha(line).slice(0, 8), re: new RegExp(line.slice(3), "iu") }); continue; }
+    if (line.startsWith("re:")) { terms.push({ id: tid(line), re: new RegExp(line.slice(3), "iu") }); continue; }
     const w = wordsOf(line);
     if (!w.length) continue;
-    terms.push({ id: sha(w.join(" ")).slice(0, 8), re: new RegExp(w.map(esc).join("[^\\p{L}\\p{N}]*"), "iu") });
+    terms.push({ id: tid(w.join(" ")), re: new RegExp(w.map(esc).join("[^\\p{L}\\p{N}]*"), "iu") });
   }
-  return { kind: "text", terms };
+  return { kind: "text", terms, key };
 }
 
 export function hashTerms(text, salt = randomBytes(8).toString("hex")) {
@@ -86,11 +91,33 @@ export function scanFiles(files, deny, label = (p) => p) {
   for (const f of files) {
     if (!existsSync(f) || !statSync(f).isFile()) continue;
     const name = label(f);
-    for (const x of scanText(name, deny)) findings.push({ file: name, line: 0, id: x.id, where: "file name" });
+    const named = scanText(name, deny);
+    for (const x of named) findings.push({ file: `<redacted-name:${createHmac("sha256", deny.key).update(name).digest("hex").slice(0, 8)}>`, line: 0, id: x.id, where: "file name" });
     // Binary files (screenshots, fonts) are decoded as UTF-8 with replacement: text chunks such as PNG metadata stay readable.
+    if (named.length) continue; // the path itself would print the term; the name finding already fails the gate
     for (const x of scanText(readFileSync(f).toString("utf8"), deny)) findings.push({ file: name, line: x.line, id: x.id, where: "content" });
   }
   return findings;
+}
+
+/** Structural checks: no denylist needed. Returns problem strings (paths and rule ids only). */
+export function structuralProblems({ tracked = [], artifacts = [] }) {
+  const out = [];
+  const PRIVATE_PATH = /(^|[\\/])(_?private[-_]?findings|ip-exposure-register|ip-denylist[^\\/]*)([\\/]|$)/i;
+  for (const [rel] of tracked) if (PRIVATE_PATH.test(rel)) out.push(`${rel} [S1 private-register or denylist path is tracked]`);
+  for (const [rel, abs] of tracked) {
+    if (/^scripts\/ip-exposure-gate\.mjs$|^test\/ip-exposure-gate\.test\.ts$|\.(png|jpe?g|gif|webp|ico|pdf)$/i.test(rel)) continue;
+    const t = readFileSync(abs, "utf8");
+    if (/_private-findings\/|ip-exposure-register|ip-denylist\.txt/i.test(t)) out.push(`${rel} [S2 reference to a private register path in a public file]`);
+  }
+  for (const [rel, abs] of artifacts) {
+    if (/\.(png|jpe?g|gif|webp|ico|pdf|woff2?|tgz)$/i.test(rel)) continue;
+    const t = readFileSync(abs, "utf8");
+    if (/(^|[^A-Za-z0-9_])(\/Users\/[^\s"'\\]+|\/home\/(?!runner\b)[^\s"'\\]+|[A-Za-z]:\\Users\\)/.test(t)) out.push(`${rel} [S3 absolute local path in a build artifact]`);
+    if (/\.map$/i.test(rel) && /"sourcesContent"\s*:\s*\[\s*"/.test(t)) out.push(`${rel} [S4 source map embeds source content]`);
+    if (/_private-findings\/|ip-exposure-register|ip-denylist\.txt/i.test(t)) out.push(`${rel} [S2 reference to a private register path in a build artifact]`);
+  }
+  return out;
 }
 
 function main(argv) {
@@ -98,35 +125,53 @@ function main(argv) {
   const has = (k) => argv.includes(k);
   const [hf] = arg("--hash-terms");
   if (hf) { process.stdout.write(JSON.stringify(hashTerms(readFileSync(hf, "utf8"), arg("--salt")[0])) + "\n"); return 0; }
+  const required = has("--require") || process.env.KIORLY_IP_GATE_REQUIRE === "1";
   const src = process.env.KIORLY_IP_DENYLIST_FILE ? (existsSync(process.env.KIORLY_IP_DENYLIST_FILE) ? readFileSync(process.env.KIORLY_IP_DENYLIST_FILE, "utf8") : null) : (process.env.KIORLY_IP_DENYLIST || null);
+  let deny = null;
   if (src === null || !src.trim()) {
-    if (has("--require") || process.env.KIORLY_IP_GATE_REQUIRE === "1") { console.error("ip-exposure-gate: no denylist configured (KIORLY_IP_DENYLIST_FILE or KIORLY_IP_DENYLIST) and it is required"); return 2; }
-    console.log("ip-exposure-gate: SKIPPED, no private denylist configured (set KIORLY_IP_DENYLIST_FILE locally or the KIORLY_IP_DENYLIST secret in CI)"); return 0;
+    if (required) { console.error("ip-exposure-gate: no denylist configured (KIORLY_IP_DENYLIST_FILE or KIORLY_IP_DENYLIST) and it is required"); return 2; }
+    console.log("ip-exposure-gate: denylist scan SKIPPED, no private denylist configured (set KIORLY_IP_DENYLIST_FILE locally or the KIORLY_IP_DENYLIST secret in CI); structural checks still run");
+  } else {
+    // Never print the parser message: it can quote a slice of the denylist (JSON position errors, invalid regular expressions).
+    try { deny = parseDenylist(src); } catch { console.error("ip-exposure-gate: unreadable denylist (details withheld so no denylist content reaches a log)"); return 2; }
+    if ((deny.kind === "hashed" ? deny.set.size : deny.terms.length) === 0) { console.error("ip-exposure-gate: the denylist has no usable entries (an empty list would pass everything)"); return 2; }
   }
-  let deny; try { deny = parseDenylist(src); } catch (e) { console.error(`ip-exposure-gate: unreadable denylist (${e.message})`); return 2; }
-  const root = process.cwd(); const findings = []; let scanned = 0;
+  const root = process.cwd(); const findings = []; const structural = []; let scanned = 0;
+  const trackedPairs = []; const artifactPairs = [];
+  const scan = (files, label) => { scanned += files.length; if (deny) findings.push(...scanFiles(files, deny, label)); };
   if (!has("--no-tracked")) {
     const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\0").filter(Boolean).map((f) => join(root, f));
-    scanned += tracked.length; findings.push(...scanFiles(tracked, deny, (p) => p.slice(root.length + 1)));
+    for (const f of tracked) if (existsSync(f) && statSync(f).isFile()) trackedPairs.push([f.slice(root.length + 1), f]);
+    scan(tracked, (p) => p.slice(root.length + 1));
   }
   for (const d of arg("--dir")) {
     const base = resolve(root, d); if (!existsSync(base)) { console.error(`ip-exposure-gate: --dir ${d} does not exist`); return 2; }
-    const fs = walk(base); scanned += fs.length; findings.push(...scanFiles(fs, deny, (p) => p.slice(root.length + 1)));
+    const fs = walk(base); for (const f of fs) artifactPairs.push([f.slice(root.length + 1), f]); scan(fs, (p) => p.slice(root.length + 1));
+  }
+  for (const f of arg("--file")) {
+    const abs = resolve(root, f); if (!existsSync(abs) || !statSync(abs).isFile()) { console.error(`ip-exposure-gate: --file ${f} does not exist`); return 2; }
+    artifactPairs.push([f, abs]); scan([abs], (p) => p.slice(root.length + 1));
   }
   for (const t of arg("--tarball")) {
     if (!existsSync(t)) { console.error(`ip-exposure-gate: tarball ${t} does not exist`); return 2; }
     const tmp = mkdtempSync(join(tmpdir(), "ipgate-"));
     try {
       execFileSync("tar", ["-xzf", resolve(t), "-C", tmp]);
-      const fs = walk(tmp); scanned += fs.length; findings.push(...scanFiles(fs, deny, (p) => `${t}:${p.slice(tmp.length + 1)}`));
+      const fs = walk(tmp); for (const f of fs) artifactPairs.push([`${t}:${f.slice(tmp.length + 1)}`, f]);
+      scan(fs, (p) => `${t}:${p.slice(tmp.length + 1)}`);
+      structural.push(...(has("--no-structural") ? [] : structuralProblems({ artifacts: fs.map((f) => [`${t}:${f.slice(tmp.length + 1)}`, f]) })));
     } finally { rmSync(tmp, { recursive: true, force: true }); }
   }
-  if (findings.length) {
-    console.error(`ip-exposure-gate: FAILED, ${findings.length} match(es) of the private denylist (terms are not printed; id = opaque term id):`);
-    for (const f of findings.slice(0, 200)) console.error(`  ${f.file}${f.line ? `:${f.line}` : ""} [${f.where}] term#${f.id}`);
+  if (!has("--no-structural")) structural.push(...structuralProblems({ tracked: trackedPairs, artifacts: arg("--dir").length || arg("--file").length ? artifactPairs.filter(([r]) => !r.includes(".tgz:")) : [] }));
+  if (findings.length || structural.length) {
+    if (findings.length) {
+      console.error(`ip-exposure-gate: FAILED, ${findings.length} match(es) of the private denylist (terms are not printed; id = opaque term id):`);
+      for (const f of findings.slice(0, 200)) console.error(`  ${f.file}${f.line ? `:${f.line}` : ""} [${f.where}] term#${f.id}`);
+    }
+    if (structural.length) { console.error(`ip-exposure-gate: FAILED, ${structural.length} structural problem(s):`); for (const p of structural.slice(0, 200)) console.error(`  ${p}`); }
     return 1;
   }
-  console.log(`ip-exposure-gate: clean (${scanned} files scanned, ${deny.kind === "hashed" ? deny.set.size : deny.terms.length} denylist entries)`);
+  console.log(`ip-exposure-gate: clean (${scanned} files scanned, ${deny ? (deny.kind === "hashed" ? deny.set.size : deny.terms.length) + " denylist entries" : "denylist scan not run, structural checks only"})`);
   return 0;
 }
 if (import.meta.url === `file://${process.argv[1]}`) process.exit(main(process.argv.slice(2)));

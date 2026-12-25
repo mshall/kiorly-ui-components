@@ -12,8 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: ./.github/actions/setup
+    XX
       - run: npm run verify
       - name: Pack and list
         run: |
@@ -25,6 +24,14 @@ jobs:
           ! grep -vE '^(dist/|docs/|api/surface\.json$|scripts/(consumer-check\.mjs|contrast-lib\.mjs|known-copies\.json|prepare\.mjs)$|CHANGELOG\.md$|README\.md$|package\.json$)' tarball-files.txt
       - name: SBOM (same command as the release workflow)
         run: npm sbom --sbom-format cyclonedx --sbom-type library > "kiorly-ui-components-$(node -p "require('./package.json').version").cdx.json" && sha256sum kiorly-ui-components-*.cdx.json | tee -a SHA256SUMS.txt
+      - name: IP exposure gate (same as the release workflow; the artifact below is publicly downloadable, so it is scanned BEFORE upload)
+        uses: ./.github/actions/ip-exposure-gate
+        with:
+          denylist: ${{ secrets.KIORLY_IP_DENYLIST }}
+          require: 'true'
+          dirs: dist api docs
+          tarballs: kiorly-ui-components-*.tgz
+          files: CHANGELOG.md tarball-files.txt SHA256SUMS.txt kiorly-ui-components-*.cdx.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-dry-run

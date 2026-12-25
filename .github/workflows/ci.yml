@@ -9,7 +9,9 @@ concurrency:
 permissions:
   contents: read
 
-# Free GitHub Actions only: public repository, standard runners, no paid features, no secrets used.
+# Free GitHub Actions only: public repository, standard runners, no paid features. The ONLY secret is KIORLY_IP_DENYLIST (IP exposure gate): it is passed to the gate step on trusted events
+# (push to main) and NEVER on pull_request (same-repo or fork): a PR could rewrite this workflow or the gate to print it, and a pass or fail on untrusted code would be an oracle for the list.
+# Pull requests run the structural checks (no secret); the denylist scan is enforced on main, in the release workflow and locally before a merge (KIORLY_IP_DENYLIST_FILE).
 # Every job below is a separate gate; `ci-required` is the ONE check to require on main.
 jobs:
   # Change detection (W259, CI speed rule). A pull request that touches only documentation (`*.md`, `docs/`) skips the six build and test gates; `naming` and
@@ -94,6 +96,15 @@ jobs:
       - uses: ./.github/actions/setup
       - run: npm run build
       - run: npm run pack:smoke
+      # Package contents: pack the tarball and scan build output + tarball (file list and contents). Structural checks always; denylist scan only on push to main (secret never reaches a PR).
+      - name: Pack for the IP exposure gate
+        run: npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+      - uses: ./.github/actions/ip-exposure-gate
+        with:
+          denylist: ${{ github.event_name == 'push' && secrets.KIORLY_IP_DENYLIST || '' }}
+          require: ${{ github.event_name == 'push' && (github.repository == 'mshall/kiorly-ui-components' || vars.KIORLY_IP_GATE_REQUIRE == 'true') }}
+          dirs: dist api
+          tarballs: ${{ runner.temp }}/kiorly-ui-components-*.tgz
 
   naming:
     name: naming gate (Kiorly names only, public-repo hygiene)
@@ -103,11 +114,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup
       - run: npm run naming
-      # IP exposure gate (private denylist from a secret; skipped when no secret, for example on fork PRs). Runs inside this existing always-on job: no extra runner minutes.
+      # IP exposure gate. Trusted event (push to main): private denylist from the secret, REQUIRED in this repository (a missing secret fails closed, no variable can switch it off).
+      # Pull request: no secret, structural checks only (the denylist scan is "not run for PRs, enforced on main and on release"). Runs inside this existing always-on job: no extra runner minutes.
       - uses: ./.github/actions/ip-exposure-gate
         with:
-          denylist: ${{ secrets.KIORLY_IP_DENYLIST }}
-          require: ${{ vars.KIORLY_IP_GATE_REQUIRE == 'true' && github.event_name != 'pull_request' }}
+          denylist: ${{ github.event_name == 'push' && secrets.KIORLY_IP_DENYLIST || '' }}
+          require: ${{ github.event_name == 'push' && (github.repository == 'mshall/kiorly-ui-components' || vars.KIORLY_IP_GATE_REQUIRE == 'true') }}
 
   secrets:
     name: gitleaks (full history)

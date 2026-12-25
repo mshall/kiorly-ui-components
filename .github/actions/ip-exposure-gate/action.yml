@@ -2,7 +2,7 @@ name: ip-exposure-gate
 description: Fail a public repository or release when a PRIVATE denylist (a secret, never stored in the repo) matches tracked files, build output, source maps, screenshots or a packed tarball. Reusable by any Kiorly public repo.
 inputs:
   denylist:
-    description: Denylist content (text or hashed JSON). Pass a secret, for example secrets.KIORLY_IP_DENYLIST. Empty skips the gate unless require is true.
+    description: "Denylist content (text or hashed JSON). Pass a secret ONLY from a trusted event (push to the default branch, tag, release, workflow_dispatch), never on pull_request: a pass or fail on untrusted code would be an oracle for the list. Empty skips the denylist scan (structural checks still run) unless require is true."
     required: false
     default: ""
   require:
@@ -17,6 +17,10 @@ inputs:
     description: Packed tarballs to scan (file names and contents), space separated
     required: false
     default: ""
+  files:
+    description: Extra single files to scan (SBOM, checksums, release notes), space separated
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -26,6 +30,7 @@ runs:
         REQUIRE: ${{ inputs.require }}
         DIRS: ${{ inputs.dirs }}
         TARBALLS: ${{ inputs.tarballs }}
+        FILES: ${{ inputs.files }}
         GATE: ${{ github.action_path }}/../../../scripts/ip-exposure-gate.mjs
       run: |
         set -euo pipefail
@@ -33,4 +38,5 @@ runs:
         [ "$REQUIRE" = "true" ] && args+=(--require)
         for d in $DIRS; do args+=(--dir "$d"); done
         for t in $TARBALLS; do args+=(--tarball "$t"); done
+        for f in $FILES; do args+=(--file "$f"); done
         node "$GATE" "${args[@]}"

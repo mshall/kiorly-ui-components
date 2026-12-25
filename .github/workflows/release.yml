@@ -1,6 +1,6 @@
 name: release
 # Tag `vX.Y.Z` -> verify, pack, and attach the tarball to a GitHub release. Products pin the release tarball (like the other Kiorly libraries) or the tag's commit SHA.
-# Free: GitHub-hosted runner, GITHUB_TOKEN only, no registry, no secrets.
+# Free: GitHub-hosted runner, GITHUB_TOKEN only, no registry. The IP exposure gate REQUIRES the private denylist secret (KIORLY_IP_DENYLIST) here: missing or unreadable secret = the release fails closed, a match blocks the release.
 on:
   push:
     tags: ["v*.*.*"]
@@ -17,21 +17,23 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }   # the write token must not sit in .git/config while repository scripts run (the release step passes it explicitly)
       - uses: ./.github/actions/setup
       - name: Tag must match package.json
         run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
       - run: npm run verify
       - name: Pack
         run: npm pack --ignore-scripts
-      - name: IP exposure gate (tracked files, build output and the packed tarball)
+      - name: SBOM (CycloneDX, npm sbom, no extra dependency)
+        run: npm sbom --sbom-format cyclonedx --sbom-type library > "kiorly-ui-components-$(node -p "require('./package.json').version").cdx.json"
+      - name: IP exposure gate (tracked files incl. release notes, build output, the packed tarball and the SBOM) - required, fail closed
         uses: ./.github/actions/ip-exposure-gate
         with:
           denylist: ${{ secrets.KIORLY_IP_DENYLIST }}
-          require: ${{ vars.KIORLY_IP_GATE_REQUIRE == 'true' }}
+          require: 'true'
           dirs: dist api docs
           tarballs: kiorly-ui-components-*.tgz
-      - name: SBOM (CycloneDX, npm sbom, no extra dependency)
-        run: npm sbom --sbom-format cyclonedx --sbom-type library > "kiorly-ui-components-$(node -p "require('./package.json').version").cdx.json"
+          files: CHANGELOG.md kiorly-ui-components-*.cdx.json
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
