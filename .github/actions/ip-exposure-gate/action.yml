@@ -21,6 +21,10 @@ inputs:
     description: Extra single files to scan (SBOM, checksums, release notes), space separated
     required: false
     default: ""
+  baseline:
+    description: "Path of a committed shrink-only baseline (made with --write-baseline) for repos with historical matches. Only on trusted runs: findings already in the baseline pass, new or grown ones fail."
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -31,6 +35,7 @@ runs:
         DIRS: ${{ inputs.dirs }}
         TARBALLS: ${{ inputs.tarballs }}
         FILES: ${{ inputs.files }}
+        BASELINE: ${{ inputs.baseline }}
         GATE: ${{ github.action_path }}/../../../scripts/ip-exposure-gate.mjs
       run: |
         set -euo pipefail
@@ -39,4 +44,5 @@ runs:
         for d in $DIRS; do args+=(--dir "$d"); done
         for t in $TARBALLS; do args+=(--tarball "$t"); done
         for f in $FILES; do args+=(--file "$f"); done
+        [ -n "$BASELINE" ] && args+=(--baseline "$BASELINE")
         node "$GATE" "${args[@]}"
