@@ -1,6 +1,6 @@
 // Red-first tests for scripts/ip-exposure-gate.mjs with SYNTHETIC terms only (never a real private term).
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
@@ -113,5 +113,46 @@ describe("ip-exposure-gate (W524: nothing from the denylist reaches a log; fail 
     for (const d of ["st", "st2", "st3"]) { const r = run(["--dir", d]); expect(r.status, d).toBe(1); expect(r.stderr).toMatch(/\[S[234]/); }
     expect(run(["--dir", "clean"]).status).toBe(0);
     expect(run(["--dir", "st", "--no-structural"]).status).toBe(0);
+  });
+});
+
+// W525 shrink-only baseline (trusted runs only). SYNTHETIC canaries only.
+describe("ip-exposure-gate (W525: shrink-only baseline ratchet)", () => {
+  const env = () => ({ KIORLY_IP_DENYLIST_FILE: deny });
+  const all = (r: { stdout: string; stderr: string }) => (r.stdout + r.stderr).toLowerCase();
+  it("writes a baseline with no term and no plain path, then passes the same tree, fails a new or grown finding", () => {
+    mkdirSync(join(dir, "bl")); writeFileSync(join(dir, "bl/old.ts"), 'const a = "zorbian quartz";\n');
+    const bf = join(dir, "bl.json");
+    const w = run(["--dir", "bl", "--write-baseline", bf], env());
+    expect(w.status).toBe(0);
+    const txt = readFileSync(bf, "utf8").toLowerCase();
+    for (const t of ["zorbian", "quartz", "old.ts", "bl/"]) expect(txt).not.toContain(t);
+    expect(run(["--dir", "bl", "--baseline", bf], env()).status).toBe(0);
+    writeFileSync(join(dir, "bl/old.ts"), 'const a = "zorbian quartz";\nconst b = "zorbian quartz";\n'); // grown
+    const grown = run(["--dir", "bl", "--baseline", bf], env()); expect(grown.status).toBe(1); expect(all(grown)).not.toContain("zorbian");
+    writeFileSync(join(dir, "bl/old.ts"), 'const a = "zorbian quartz";\n');
+    writeFileSync(join(dir, "bl/new.ts"), "const c = 'zorbian quartz';\n"); // new file
+    expect(run(["--dir", "bl", "--baseline", bf], env()).status).toBe(1);
+    rmSync(join(dir, "bl/new.ts"));
+  });
+  it("reports a shrinkable baseline without failing", () => {
+    const bf = join(dir, "bl.json");
+    writeFileSync(join(dir, "bl/old.ts"), "nothing\n");
+    const r = run(["--dir", "bl", "--baseline", bf], env()); expect(r.status).toBe(0); expect(r.stdout).toContain("baseline can shrink");
+  });
+  it("a baseline from a different denylist, a missing file, garbage, both flags, or no denylist are configuration errors", () => {
+    const bf = join(dir, "bl2.json"); writeFileSync(join(dir, "bl/old.ts"), 'x = "zorbian quartz"\n');
+    expect(run(["--dir", "bl", "--write-baseline", bf], env()).status).toBe(0);
+    expect(run(["--dir", "bl", "--baseline", bf], { KIORLY_IP_DENYLIST: "Zorbian Quartz\nzq-canary-other" }).status).toBe(2); // stale
+    expect(run(["--dir", "bl", "--baseline", join(dir, "nope.json")], env()).status).toBe(2);
+    writeFileSync(join(dir, "garbage.json"), "{not json"); expect(run(["--dir", "bl", "--baseline", join(dir, "garbage.json")], env()).status).toBe(2);
+    expect(run(["--dir", "bl", "--baseline", bf, "--write-baseline", bf], env()).status).toBe(2);
+    expect(run(["--dir", "bl", "--baseline", bf]).status).toBe(2);
+  });
+  it("known structural problems are tolerated by the baseline, a new one still fails", () => {
+    const bf = join(dir, "bl3.json");
+    expect(run(["--dir", "st", "--write-baseline", bf], env()).status).toBe(0);
+    expect(run(["--dir", "st", "--baseline", bf], env()).status).toBe(0);
+    expect(run(["--dir", "st", "--dir", "st3", "--baseline", bf], env()).status).toBe(1);
   });
 });
