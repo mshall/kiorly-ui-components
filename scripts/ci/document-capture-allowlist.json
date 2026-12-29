@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "note": "One entry per file, exact per-signal counts, generated from the current tree for W583-D2 (Document Capture fitness rule adoption, kiorly-ui-components). Rows are only ever removed or lowered. Rules: Clinic _docs/document-capture/FITNESS_RULE.md; reuse-candidate note: Clinic _docs/document-capture/INVENTORY.md section 2.5.",
+  "entries": [
+    {"id":"UI-01","file":"src/react/FileField.tsx","signals":{"FILE_INPUT":1},"class":"GENERIC_MEDIA","owner":"DC-05","expiry":null,"expiryRef":"exempt: generic reusable file-chooser form control of the shared UI kit (a real <input type=file> plus drag-and-drop); it reads and uploads nothing, the product owns upload and server-side checks, and it has no camera, canvas encode or native picker; Document Capture INVENTORY section 2.5 records it as a reuse building block, not a screen"}
+  ]
+}

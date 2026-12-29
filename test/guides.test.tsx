@@ -73,3 +73,38 @@ describe("GuideViewer", () => {
     expect(container.querySelector("[data-testid='kui-guide-open-x.bad']")).toBeNull();
   });
 });
+
+import { guidesFromMarkdown, parseGuideMarkdown, splitFrontMatter } from "../src/guides";
+const article = (locale: string, extra = "") => `---\nguideId: p-pos-sale\nproduct: pharmacy\nlocale: ${locale}\nstatus: [AUTHORED_UNREVIEWED, NEEDS_NATIVE_REVIEW]\npersonas: [cashier, "pharmacist"]\nroute: /pos\n${extra}---\n\n# Sale ${locale}\n\n## 1. Outcome\n\n1. not a step\n\n## 4. Steps\n\n1. Select **Point of sale**.\n2. Select **Open shift**. _(applies when: \`perm:pos.shift AND state:shift=NONE\`)_\n\n![shot](x.png)\n\n## 5. Other\n\n1. later list\n`;
+describe("guide markdown", () => {
+  it("splits front matter and parses steps, conditions, personas, status and link", () => {
+    expect(splitFrontMatter("no front matter").data).toEqual({});
+    const a = parseGuideMarkdown(article("en"))!;
+    expect(a.guideId).toBe("p-pos-sale");
+    expect(a.title).toBe("Sale en");
+    expect(a.personas).toEqual(["cashier", "pharmacist"]);
+    expect(a.deepLink).toBe("/pos");
+    expect(a.status).toBe("AUTHORED_UNREVIEWED");
+    expect(a.needsNativeReview).toBe(true);
+    expect(a.steps).toEqual([{ id: "s1", text: "Select **Point of sale**." }, { id: "s2", text: "Select **Open shift**.", when: "perm:pos.shift AND state:shift=NONE" }]);
+  });
+  it("accepts a scalar persona and falls back to the first list when no step heading is numbered 4", () => {
+    const md = "---\nguideId: g\nlocale: fr\npersona: reception\n---\n# T\n\n## Intro\n\ntext\n\n## Étapes\n\n1. A\n2. B\n";
+    const a = parseGuideMarkdown(md)!;
+    expect(a.personas).toEqual(["reception"]);
+    expect(a.steps.map((s) => s.id)).toEqual(["s1", "s2"]);
+  });
+  it("rejects unsupported locale, missing id and articles without steps", () => {
+    expect(parseGuideMarkdown(article("de"))).toBeNull();
+    expect(parseGuideMarkdown("---\nlocale: en\n---\n# x\n1. a\n2. b")).toBeNull();
+    expect(parseGuideMarkdown("---\nguideId: g\nlocale: en\n---\n# x\n\nno list")).toBeNull();
+  });
+  it("merges locales per guide id, English first for shared fields", () => {
+    const guides = guidesFromMarkdown([article("ar"), article("en"), "garbage"]);
+    expect(guides).toHaveLength(1);
+    expect(Object.keys(guides[0]!.locales).sort()).toEqual(["ar", "en"]);
+    expect(guides[0]!.personas).toEqual(["cashier", "pharmacist"]);
+    const { container } = render(<GuideViewer guides={guides} locale="en" labels={{ ...labels, appliesWhen: "applies when" }} />);
+    expect(container.querySelector(".kui-guides__when")!.textContent).toContain("perm:pos.shift");
+  });
+});

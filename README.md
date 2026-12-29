@@ -39,4 +39,4 @@ npm run verify        # tokens check, typecheck, unit, build, a11y + contrast, p
 [ARCHITECTURE](docs/ARCHITECTURE.md) | [EXTENDING](docs/EXTENDING.md) | [AUDIT](docs/AUDIT.md) | [MIGRATION](docs/MIGRATION.md) | [CHANGELOG](CHANGELOG.md)
 
 ## Contributing
-See CONTRIBUTING.md.
+See CONTRIBUTING.md, including what may live in this public repository (generic UI only; private products supply their own brand config with `registerProductBrand`) and the IP exposure gate.

@@ -206,18 +206,27 @@
       "buildLogo",
       "colorsFor",
       "labelFor",
+      "registerProductBrand",
       "resolveProduct"
     ],
     "./guides": [
       "GUIDE_LOCALES",
       "GuideViewer",
+      "describeGuideCondition",
       "guideBlockFor",
+      "guideConditionTokens",
       "guidesForPersonas",
+      "guidesFromMarkdown",
       "inlineSegments",
       "isGuideUnreviewed",
       "isRtlGuideLocale",
+      "mergeGuideArticles",
+      "missingGuideConditionLabels",
+      "parseGuideCondition",
+      "parseGuideMarkdown",
       "safeDeepLink",
       "searchGuides",
+      "splitFrontMatter",
       "toGuideLocale"
     ],
     "./deploy": [
@@ -269,6 +278,7 @@
       "buildLogo",
       "colorsFor",
       "labelFor",
+      "registerProductBrand",
       "resolveProduct"
     ]
   },
@@ -340,6 +350,7 @@
     "kui-guides__subtitle",
     "kui-guides__summary",
     "kui-guides__title",
+    "kui-guides__when",
     "kui-loading",
     "kui-loading__indicator",
     "kui-pill",

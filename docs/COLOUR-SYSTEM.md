@@ -25,3 +25,10 @@ A product entry may carry `overrides: { accentText: { light: "#..." } }` (also `
 
 ## Customising in a product (UI package)
 Products customise on top with the `--kui-*` override points (CSS, docs/EXTENDING.md section 1) and, for brand-wide colour changes, a tracked `kiorly-theme.json` theme override map: `{ "light": { "kx-text-muted": "#4B5563" }, "dark": { ... } }` with `#RRGGBB` values only. `consumer-check.mjs` merges the map onto the generated tokens and runs the same contrast matrix as this repo (`scripts/contrast-lib.mjs`); an override that breaks AA, a non-hex value or an unknown token fails the product's CI. The single source of the registry and generator is the brand workspace; this repo vendors the resolved registry (`tokens/brand-registry.json`) and `scripts/color.cjs`.
+
+## Product register (the Global Product Colour Matrix)
+One row per product, both themes. `accent` is the mark (graphic); text and icons use `accentText`; a filled control uses `accentSolid` with `onAccent`. The generated CSS exposes each row as `--kiorly-product-accent|text|soft|solid|hover|on` under `[data-kiorly-product="<id>"]`. The logo tables (`src/brand/generated.ts`, `src/brand/widget/generated.ts`) carry `accent`, `accentText`, `accentSoft` of the same row.
+
+The register in `tokens/brand-registry.json` lists the built-in products only. A test freezes every row (`test/product-registry.test.ts`).
+
+A product that is not part of this package (for example an unreleased or private product) never has a row here. It supplies its own brand config from its own repository at runtime with `registerProductBrand(id, { name, nameAr, label, accent: { light, dark } })` (exported from `@kiorly/ui-components/brand` and `/brand/preact`), and its own CSS for `[data-kiorly-product="<id>"]`. See CONTRIBUTING.md, section "What may live in this public repository".
