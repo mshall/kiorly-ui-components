@@ -1,5 +1,6 @@
 // Kiorly card kit for React. Styles: cards.css (import once, `layer(components)` under Tailwind v4). Source of truth: this package; never copy.
 // No built-in copy: every word comes from the caller, so EN and AR stay in the product's locale files. A value of null means "not known" and is never shown as 0.
+import { formatNumber } from "../format/core";
 import { useEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 
 const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
@@ -72,7 +73,7 @@ export function CardLabel({ children, tag, live, as: As = "h3", id }: { children
   return <As id={id} className={cx("kc-label", live && "kc-live")}>{children}{tag != null && <span className="kc-tag">{tag}</span>}</As>;
 }
 
-const defaultFormat = (n: number) => new Intl.NumberFormat("en-US").format(n);
+const defaultFormat = (n: number) => formatNumber(n, "en-US");
 
 /** A number that counts up to `value`. The DOM text is always the final value (screen readers, tests, copy): the moving digits are CSS generated content. */
 export function CountUp({ value, format = defaultFormat, critical }: { value: number; format?: (n: number) => string; critical?: boolean }) {

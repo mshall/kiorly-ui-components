@@ -42,6 +42,8 @@
     "dashboard": "react",
     "deploy": "react",
     "extensions": "neutral",
+    "format": "neutral",
+    "format-native": "neutral",
     "guides": "react",
     "headless": "react",
     "i18n": "neutral",

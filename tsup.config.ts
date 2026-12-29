@@ -5,6 +5,8 @@ export default defineConfig({
     index: "src/entries/index.ts",
     core: "src/entries/core.ts",
     i18n: "src/entries/i18n.ts",
+    format: "src/entries/format.ts",
+    "format-native": "src/entries/format-native.ts",
     headless: "src/entries/headless.ts",
     extensions: "src/entries/extensions.ts",
     tokens: "src/entries/tokens.ts",
