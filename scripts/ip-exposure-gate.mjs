@@ -22,7 +22,7 @@
 // Exit: 0 clean or skipped (no denylist and --require not set), 1 finding, 2 configuration error (including --require without a denylist, an unreadable denylist, or a denylist with zero usable entries).
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -32,6 +32,23 @@ const WORD = /[\p{L}\p{N}]+/gu;
 /** Words of a text: camelCase split first, then lowercase; separators of any kind (space, dash, underscore, dot, #) split words. */
 export const wordsOf = (s) => (s.normalize("NFKC").replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2").toLowerCase().match(WORD) ?? []);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Q-431 P1 (design 13.1): a structural finding path can itself be a disclosure surface (a private register path, or a public path that names a protected
+// term). Structural output therefore prints an opaque HMAC path label, computed where the finding is raised, and never the raw path; the baseline key keeps
+// using the raw identity (HMAC), so existing shrink-only baselines stay valid. The key is the denylist key when a list is loaded (a label cannot be
+// confirmed against a guessed path from a public log), else a fixed structural key (labels are still stable and opaque).
+const STRUCTURAL_LABEL_KEY = "ipgate-structural-path-label:v1";
+export const pathLabel = (deny, p) => `<redacted-path:${createHmac("sha256", deny?.key ?? sha(STRUCTURAL_LABEL_KEY)).update(`path:${p}`).digest("hex").slice(0, 8)}>`;
+const structuralText = (p) => (typeof p === "string" ? p : p.text);
+const ARCHIVE_UNSAFE = (names, verbose) => {
+  const out = new Set(); if (verbose.length !== names.length) out.add("unreadable-list");
+  for (let i = 0; i < verbose.length; i++) { const t = verbose[i][0]; if (t !== "-" && t !== "d") out.add(t === "l" ? "symlink" : t === "h" ? "hardlink" : "special-entry"); }
+  for (const n of names) {
+    if (n.startsWith("/") || n.startsWith("\\") || /^[A-Za-z]:[\\/]/.test(n)) out.add("absolute-path");
+    if (n.split(/[\\/]/).includes("..")) out.add("parent-traversal");
+  }
+  return [...out].sort();
+};
 
 export function parseDenylist(text) {
   const t = text.trim();
@@ -89,11 +106,12 @@ function walk(dir, acc = []) {
   return acc;
 }
 
-/** Scan a list of absolute files; `label` maps a path to what is printed. */
+/** Scan a list of absolute files; `label` maps a path to what is printed. Symlinks are never followed (they are a structural S5 problem, never content). */
 export function scanFiles(files, deny, label = (p) => p) {
   const findings = [];
   for (const f of files) {
-    if (!existsSync(f) || !statSync(f).isFile()) continue;
+    let st; try { st = lstatSync(f); } catch { continue; }
+    if (!st.isFile()) continue;
     const name = label(f);
     const named = scanText(name, deny);
     for (const x of named) findings.push({ file: `<redacted-name:${createHmac("sha256", deny.key).update(name).digest("hex").slice(0, 8)}>`, line: 0, id: x.id, where: "file name" });
@@ -104,22 +122,29 @@ export function scanFiles(files, deny, label = (p) => p) {
   return findings;
 }
 
-/** Structural checks: no denylist needed. Returns problem strings (paths and rule ids only). */
+/** Structural checks: no denylist needed. Each problem carries the raw identity (for the HMAC baseline key) and the rule id; output renders pathLabel(deny, rel) + the bracket text only. */
 export function structuralProblems({ tracked = [], artifacts = [] }) {
   const out = [];
   const PRIVATE_PATH = /(^|[\\/])(_?private[-_]?findings|ip-exposure-register|ip-denylist[^\\/]*)([\\/]|$)/i;
-  for (const [rel] of tracked) if (PRIVATE_PATH.test(rel)) out.push(`${rel} [S1 private-register or denylist path is tracked]`);
+  const push = (rel, rule, detail) => out.push({ rule, rel, text: `${rel} [${rule} ${detail}]` });
   for (const [rel, abs] of tracked) {
+    let st; try { st = lstatSync(abs); } catch { continue; }
+    if (PRIVATE_PATH.test(rel)) push(rel, "S1", "private-register or denylist path is tracked");
+    if (st.isSymbolicLink()) { push(rel, "S5", "tracked symlink is not followed or scanned"); continue; } // never read a target through a link
+    if (!st.isFile()) continue;
     if (/^scripts\/ip-exposure-gate\.mjs$|^test\/ip-exposure-gate\.test\.ts$|\.(png|jpe?g|gif|webp|ico|pdf)$/i.test(rel)) continue;
     const t = readFileSync(abs, "utf8");
-    if (/_private-findings\/|ip-exposure-register|ip-denylist\.txt/i.test(t)) out.push(`${rel} [S2 reference to a private register path in a public file]`);
+    if (/_private-findings\/|ip-exposure-register|ip-denylist\.txt/i.test(t)) push(rel, "S2", "reference to a private register path in a public file");
   }
   for (const [rel, abs] of artifacts) {
+    let st; try { st = lstatSync(abs); } catch { continue; }
+    if (st.isSymbolicLink()) { push(rel, "S5", "symlink is not followed or scanned"); continue; }
+    if (!st.isFile()) continue;
     if (/\.(png|jpe?g|gif|webp|ico|pdf|woff2?|tgz)$/i.test(rel)) continue;
     const t = readFileSync(abs, "utf8");
-    if (/(^|[^A-Za-z0-9_])(\/Users\/[^\s"'\\]+|\/home\/(?!runner\b)[^\s"'\\]+|[A-Za-z]:\\Users\\)/.test(t)) out.push(`${rel} [S3 absolute local path in a build artifact]`);
-    if (/\.map$/i.test(rel) && /"sourcesContent"\s*:\s*\[\s*"/.test(t)) out.push(`${rel} [S4 source map embeds source content]`);
-    if (/_private-findings\/|ip-exposure-register|ip-denylist\.txt/i.test(t)) out.push(`${rel} [S2 reference to a private register path in a build artifact]`);
+    if (/(^|[^A-Za-z0-9_])(\/Users\/[^\s"'\\]+|\/home\/(?!runner\b)[^\s"'\\]+|[A-Za-z]:\\Users\\)/.test(t)) push(rel, "S3", "absolute local path in a build artifact");
+    if (/\.map$/i.test(rel) && /"sourcesContent"\s*:\s*\[\s*"/.test(t)) push(rel, "S4", "source map embeds source content");
+    if (/_private-findings\/|ip-exposure-register|ip-denylist\.txt/i.test(t)) push(rel, "S2", "reference to a private register path in a build artifact");
   }
   return out;
 }
@@ -130,7 +155,7 @@ export function baselineCheck(deny) { return createHmac("sha256", deny.key).upda
 const structKey = (deny, p) => `s:${createHmac("sha256", deny.key).update(`st:${p}`).digest("hex").slice(0, 12)}`;
 export function makeBaseline(findings, deny, structural = []) {
   const entries = {}; for (const f of findings) { const k = baselineKey(deny, f); entries[k] = (entries[k] ?? 0) + 1; }
-  for (const p of structural) { const k = structKey(deny, p); entries[k] = (entries[k] ?? 0) + 1; }
+  for (const p of structural) { const k = structKey(deny, structuralText(p)); entries[k] = (entries[k] ?? 0) + 1; }
   return { v: 1, check: baselineCheck(deny), entries: Object.fromEntries(Object.entries(entries).sort(([a], [b]) => (a < b ? -1 : 1))) };
 }
 /** Findings that exceed the baseline, plus how many baseline entries can shrink. Throws on an unusable baseline. */
@@ -139,7 +164,7 @@ export function applyBaseline(findings, baseline, deny, structural = []) {
   if (baseline.check !== baselineCheck(deny)) throw new Error("stale");
   const groups = new Map(); for (const f of findings) { const k = baselineKey(deny, f); (groups.get(k) ?? groups.set(k, []).get(k)).push(f); }
   const blocking = []; for (const [k, list] of groups) if (list.length > (baseline.entries[k] ?? 0)) blocking.push(...list);
-  const sg = new Map(); for (const p of structural) { const k = structKey(deny, p); (sg.get(k) ?? sg.set(k, []).get(k)).push(p); }
+  const sg = new Map(); for (const p of structural) { const k = structKey(deny, structuralText(p)); (sg.get(k) ?? sg.set(k, []).get(k)).push(p); }
   const structuralBlocking = []; for (const [k, list] of sg) if (list.length > (baseline.entries[k] ?? 0)) structuralBlocking.push(...list);
   let shrink = 0; for (const [k, n] of Object.entries(baseline.entries)) if ((k.startsWith("s:") ? (sg.get(k)?.length ?? 0) : (groups.get(k)?.length ?? 0)) < n) shrink++;
   return { blocking, structuralBlocking, shrink };
@@ -166,7 +191,7 @@ function main(argv) {
   const scan = (files, label) => { scanned += files.length; if (deny) findings.push(...scanFiles(files, deny, label)); };
   if (!has("--no-tracked")) {
     const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\0").filter(Boolean).map((f) => join(root, f));
-    for (const f of tracked) if (existsSync(f) && statSync(f).isFile()) trackedPairs.push([f.slice(root.length + 1), f]);
+    for (const f of tracked) { let st; try { st = lstatSync(f); } catch { continue; } if (st.isFile() || st.isSymbolicLink()) trackedPairs.push([f.slice(root.length + 1), f]); }
     scan(tracked, (p) => p.slice(root.length + 1));
   }
   for (const d of arg("--dir")) {
@@ -179,6 +204,15 @@ function main(argv) {
   }
   for (const t of arg("--tarball")) {
     if (!existsSync(t)) { console.error(`ip-exposure-gate: tarball ${t} does not exist`); return 2; }
+    // Q-431 P1: validate the member list (names + types) BEFORE any extraction. Absolute / ".." / symlink / hardlink / special entries are refused and
+    // nothing is written; the refusal names the reason class only, never the member path (a member name can itself contain a protected term).
+    let tarNames = []; let tarVerbose = []; let tarUnreadable = false;
+    try {
+      tarNames = execFileSync("tar", ["-tzf", resolve(t)], { encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);
+      tarVerbose = execFileSync("tar", ["-tvzf", resolve(t)], { encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);
+    } catch { tarUnreadable = true; }
+    const unsafe = tarUnreadable ? ["unreadable-archive"] : ARCHIVE_UNSAFE(tarNames, tarVerbose);
+    if (unsafe.length) { console.error(`ip-exposure-gate: tarball refused (${unsafe.join(", ")}): unsafe archive member entries; nothing was extracted`); return 2; }
     const tmp = mkdtempSync(join(tmpdir(), "ipgate-"));
     try {
       execFileSync("tar", ["-xzf", resolve(t), "-C", tmp]);
@@ -207,10 +241,13 @@ function main(argv) {
       console.error(`ip-exposure-gate: FAILED, ${findings.length} match(es) of the private denylist (terms are not printed; id = opaque term id):`);
       for (const f of findings.slice(0, 200)) console.error(`  ${f.file}${f.line ? `:${f.line}` : ""} [${f.where}] term#${f.id}`);
     }
-    if (structural.length) { console.error(`ip-exposure-gate: FAILED, ${structural.length} structural problem(s):`); for (const p of structural.slice(0, 200)) console.error(`  ${p}`); }
+    if (structural.length) {
+      console.error(`ip-exposure-gate: FAILED, ${structural.length} structural problem(s):`);
+      for (const p of structural.slice(0, 200)) { const t = structuralText(p); const rel = typeof p === "string" ? "" : p.rel; console.error(`  ${rel ? `${pathLabel(deny, rel)}${t.slice(rel.length)}` : t}`); }
+    }
     return 1;
   }
-  console.log(`ip-exposure-gate: clean (${scanned} files scanned, ${deny ? (deny.kind === "hashed" ? deny.set.size : deny.terms.length) + " denylist entries" : "denylist scan not run, structural checks only"})`);
+  console.log(`ip-exposure-gate: clean (${scanned} files scanned, ${deny ? "denylist configured" : "denylist scan not run, structural checks only"})`);
   return 0;
 }
 if (import.meta.url === `file://${process.argv[1]}`) process.exit(main(process.argv.slice(2)));

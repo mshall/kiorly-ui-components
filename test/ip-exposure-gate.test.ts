@@ -1,6 +1,6 @@
 // Red-first tests for scripts/ip-exposure-gate.mjs with SYNTHETIC terms only (never a real private term).
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
@@ -160,5 +160,101 @@ describe("ip-exposure-gate (W525: shrink-only baseline ratchet)", () => {
     expect(run(["--dir", "bl", "--write-baseline", bf], { KIORLY_IP_DENYLIST: "Zorbian Quartz\n" }).status).toBe(0);
     expect(run(["--dir", "bl", "--baseline", bf], { KIORLY_IP_DENYLIST: "Zorbian Quartz" }).status).toBe(0);
     expect(run(["--dir", "bl", "--baseline", bf], { KIORLY_IP_DENYLIST: "\nZorbian Quartz\r\n\n" }).status).toBe(0);
+  });
+});
+
+// Q-431 P1 (design section 13.1): output hardening + unsafe-input refusal. SYNTHETIC canaries only ("Zorbian Quartz", path "zorbian-quartz-*").
+describe("ip-exposure-gate (Q-431 P1: structural paths redacted, no denylist entry count, symlinks and unsafe archives refused)", () => {
+  const env = () => ({ KIORLY_IP_DENYLIST_FILE: deny });
+  const all = (r: { stdout: string; stderr: string }) => (r.stdout + r.stderr).toLowerCase();
+  const runIn = (cwd: string, args: string[], e: Record<string, string> = {}) =>
+    spawnSync("node", [GATE, ...args], { cwd, encoding: "utf8", env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", ...e } });
+
+  it("a structural finding whose PATH contains a canary is redacted (HMAC path label), in --dir mode with and without the denylist", () => {
+    const d = join(dir, "p1st"); mkdirSync(d, { recursive: true });
+    writeFileSync(join(d, "zorbian-quartz-build.js"), 'const p = "/Users/someone/work/secret-project/src/x.ts";\n');
+    for (const e of [env(), {}]) {
+      const r = run(["--dir", "p1st"], e);
+      expect(r.status).toBe(1);
+      expect(r.stderr).toMatch(/\[S3 /);
+      expect(r.stderr).toMatch(/<redacted-path:[0-9a-f]{8}>/);
+      expect(all(r)).not.toContain("zorbian"); expect(all(r)).not.toContain("quartz");
+      expect(all(r)).not.toContain("zorbian-quartz-build"); expect(all(r)).not.toContain("users/someone");
+    }
+  });
+
+  it("tracked structural findings (S1 private path, S2 reference) are redacted: the tracked canary file name never reaches the output", () => {
+    const repo = join(dir, "p1repo"); mkdirSync(repo, { recursive: true });
+    execFileSync("git", ["init", "-q"], { cwd: repo });
+    mkdirSync(join(repo, "_private-findings"), { recursive: true });
+    writeFileSync(join(repo, "_private-findings", "note.md"), "synthetic\n");
+    writeFileSync(join(repo, "zorbian-quartz-release.md"), "see _private-findings/area/registry\n");
+    execFileSync("git", ["add", "-A"], { cwd: repo });
+    const r = runIn(repo, [], env());
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/\[S1 /);
+    expect(r.stderr).toMatch(/\[S2 /);
+    expect(r.stderr).toMatch(/<redacted-path:[0-9a-f]{8}>/);
+    expect(all(r)).not.toContain("zorbian"); expect(all(r)).not.toContain("quartz");
+    expect(all(r)).not.toContain("zorbian-quartz-release"); expect(all(r)).not.toContain("_private-findings/note");
+  });
+
+  it("a tracked symlink is never followed (its target's canary is not scanned) and is reported as S5 with a redacted path", () => {
+    const repo = join(dir, "p1symrepo"); mkdirSync(repo, { recursive: true });
+    execFileSync("git", ["init", "-q"], { cwd: repo });
+    const target = join(dir, "p1-target.txt"); writeFileSync(target, "zorbian quartz in a target outside the repo\n");
+    symlinkSync(target, join(repo, "zorbian-quartz-link.txt"));
+    writeFileSync(join(repo, "ok.txt"), "nothing here\n");
+    execFileSync("git", ["add", "-A"], { cwd: repo });
+    const r = runIn(repo, [], env());
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/\[S5 /);
+    expect(r.stderr).toMatch(/<redacted-path:[0-9a-f]{8}>/);
+    expect(all(r)).not.toContain("zorbian"); expect(all(r)).not.toContain("quartz");
+    expect(all(r)).not.toContain("[content]"); // the target was never read
+  });
+
+  it("a symlink inside a scanned directory is not followed and is reported as S5 with a redacted path", () => {
+    const d = join(dir, "p1sym"); mkdirSync(d, { recursive: true });
+    const target = join(dir, "p1-target2.txt"); writeFileSync(target, "zorbian quartz target\n");
+    symlinkSync(target, join(d, "zorbian-quartz-inside.txt"));
+    const r = run(["--dir", "p1sym"], env());
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/\[S5 /);
+    expect(r.stderr).toMatch(/<redacted-path:[0-9a-f]{8}>/);
+    expect(all(r)).not.toContain("zorbian"); expect(all(r)).not.toContain("[content]");
+  });
+
+  it("the clean and failure lines never print the denylist entry count", () => {
+    const clean = run(["--dir", "clean"], env());
+    expect(clean.status).toBe(0);
+    expect(clean.stdout).toMatch(/denylist configured/i);
+    expect(clean.stdout).not.toMatch(/\d+\s+denylist entries/i);
+    const bad = run(["--dir", "bad"], env());
+    expect(bad.status).toBe(1);
+    expect(all(bad)).not.toMatch(/\d+\s+denylist entries/i);
+  });
+
+  it("refuses an archive with a symlink member before extraction (exit 2), without echoing the member name", () => {
+    const src = join(dir, "p1tgz"); mkdirSync(src, { recursive: true });
+    writeFileSync(join(src, "zorbian-quartz-ok.txt"), "safe\n");
+    symlinkSync("/etc/hostname", join(src, "zorbian-quartz-link"));
+    execFileSync("tar", ["-czf", join(dir, "p1-sym.tgz"), "-C", src, "."]);
+    const r = run(["--tarball", "p1-sym.tgz"], env());
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/refused/i); expect(r.stderr).toMatch(/symlink|link/i);
+    expect(all(r)).not.toContain("zorbian"); expect(all(r)).not.toContain("quartz");
+  });
+
+  it("refuses an archive with an absolute member path or a '..' member path before extraction (exit 2)", () => {
+    const sub = join(dir, "p1sub"); mkdirSync(sub, { recursive: true });
+    writeFileSync(join(dir, "escape.txt"), "synthetic escape\n"); // outside p1sub: -C sub ../escape.txt is a real ".." member
+    execFileSync("tar", ["-czPf", join(dir, "p1-dotdot.tgz"), "-C", sub, "../escape.txt"]);
+    execFileSync("tar", ["-czPf", join(dir, "p1-abs.tgz"), "-C", dir, join(dir, "escape.txt")]);
+    for (const t of ["p1-dotdot.tgz", "p1-abs.tgz"]) {
+      const r = run(["--tarball", t], env());
+      expect(r.status, t).toBe(2);
+      expect(r.stderr, t).toMatch(/refused/i);
+    }
   });
 });
